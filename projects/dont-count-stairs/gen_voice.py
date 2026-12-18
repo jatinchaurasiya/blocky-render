@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PROJ = Path(__file__).resolve().parent
 MODEL = "fish-audio/s3-pro:free"
-SPEED = float(os.environ.get("TTS_SPEED", "1.12"))
+SPEED = float(os.environ.get("TTS_SPEED", "1.4"))  # channel default (locked 2026-12-19)
 
 def load_key():
     if os.environ.get("OPENROUTER_API_KEY"):

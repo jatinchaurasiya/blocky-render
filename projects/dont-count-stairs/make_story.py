@@ -13,7 +13,8 @@ def C(phrase):
     raise ValueError("phrase not found after %d: %s" % (LAST[0], phrase))
 
 BLUE_SKY = {"top": "#4f86d8", "horizon": "#b4d2f4", "gradientHeight": 0.5, "haze": "#e2edf9", "hazeHeight": 0.06, "cloudLight": "#ffffff", "cloudDark": "#aebcd8", "cloudCover": 0.36, "cloudScale": 1.3, "cloudSeed": 5}
-FOG = {"sky": BLUE_SKY, "fog": {"color": "#cfdcf2", "density": 0.0028},
+WARM_POST = {"toneMapping": "none", "exposure": 1.0, "bloom": {"strength": 0.3, "radius": 0.6, "threshold": 0.95}, "ao": {"radius": 1.2, "intensity": 1.0}, "grade": {"saturation": 1.12, "contrast": 1.02, "lift": [0, 0, 0], "gain": [1.10, 1.01, 0.88], "gamma": 1, "vignette": 0}}  # channel warm grade (locked 2026-12-19)
+FOG = {"sky": BLUE_SKY, "fog": {"color": "#cfdcf2", "density": 0.0028}, "post": WARM_POST,
        "lights": {"hemi": {"sky": "#dfe6ff", "ground": "#9a948c", "intensity": 0.95}, "key": {"color": "#fff0d8", "intensity": 3.2, "from": [0.55, 0.62, 0.6], "shadow": True}}}
 FOG_STREET = {"sky": BLUE_SKY, "fog": {"color": "#c4d2ec", "density": 0.0028}}
 LATE_POST = {"toneMapping": "none", "exposure": 0.82, "bloom": {"strength": 0.25, "radius": 0.6, "threshold": 0.95}, "ao": {"radius": 1.2, "intensity": 1.0}, "grade": {"saturation": 1.05, "contrast": 1.0, "lift": [0, 0, 0], "gain": [1.03, 0.99, 0.94], "gamma": 1, "vignette": 0}}
@@ -77,7 +78,11 @@ def stall(x, z, col, rot=0):
             dict(shape="box", pos=[x, 7.3, z - 0.2], size=[5.2, 0.35, 3.4], color=col, rotX=14, rotY=rot), dict(shape="box", pos=[x - 1, 3.2, z], size=[0.9, 0.7, 0.9], color="#d84a3a")]
 def barrel(x, z): return [dict(shape="cyl", pos=[x, 0.9, z], size=[0.75, 1.8], color="#6a4a30"), dict(shape="cyl", pos=[x, 1.5, z], size=[0.78, 0.14], color="#2a2420")]
 def banner(x, z, col): return [dict(shape="cyl", pos=[x, 5, z], size=[0.14, 10], color="#4a3a30"), dict(shape="box", pos=[x + 0.9, 8.2, z], size=[1.7, 3.2, 0.08], color=col)]
-STREET_DRESS = stall(-6.6, -38, "#c8382c", 8) + stall(7.5, -46, "#2f8f83", -10) + barrel(-8.4, -3) + barrel(9, -15) + banner(-8.8, -12, "#c8382c") + banner(11, -24, "#e8b83a")
+def MAILBOX(x, z, yaw=0):  # channel signature prop (locked 2026-12-19): mustard mailbox in every street/plaza
+    sx, cz = math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
+    return [dict(shape="box", pos=[x, 0.7, z], size=[0.35, 1.4, 0.35], color="#5a4030", rotY=yaw), dict(shape="box", pos=[x, 2.0, z], size=[2.2, 1.5, 1.4], color="#d9a441", rotY=yaw),
+            dict(shape="box", pos=[x + sx * 0.72, 2.0, z + cz * 0.72], size=[0.12, 1.2, 1.1], color="#b9832e", rotY=yaw + 90), dict(shape="box", pos=[x - sx * 0.9, 3.0, z - cz * 0.9], size=[0.9, 0.16, 0.16], color="#c8382c", rotY=yaw)]
+STREET_DRESS = stall(-6.6, -38, "#c8382c", 8) + stall(7.5, -46, "#2f8f83", -10) + barrel(-8.4, -3) + barrel(9, -15) + banner(-8.8, -12, "#c8382c") + banner(11, -24, "#e8b83a") + MAILBOX(-8.6, -18)
 PLAZA_DRESS = barrel(-8, -18) + barrel(8.5, -20) + banner(-13.5, -20, "#e8b83a") + banner(13.5, -20, "#c8382c")
 KITCHEN_DRESS = [dict(shape="box", pos=[-10.5, 3.2, -10], size=[5, 6.4, 1.4], color="#8a5a3a"), dict(shape="box", pos=[3, 1.6, -9.8], size=[3.4, 3.2, 2], color="#3a3a40"),
                  dict(shape="cyl", pos=[2.4, 3.55, -9.8], size=[0.6, 0.7], color="#b0b4ba"), dict(shape="box", pos=[-3, 7.2, -10.8], size=[2.6, 2, 0.15], color="#e8d8a8"),

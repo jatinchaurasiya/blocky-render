@@ -7,6 +7,19 @@ Remove a lesson that turned out to be wrong, and say so in the report.
 
 ## Open
 
+Channel customization (locked 2026-12-19, standing rules for every future video):
+- **Format: narrator-style stories, 45–70 s.** First-person kid narrator (deadpan), world-story structure with all 12 parts compressed, never drop the coda. Script length 170–210 words (~54–67 s at 188 wpm); check with `script_check.py --family short`. Aim ~40–55 shots (mean ~1.4 s).
+- **Visual signature:** warm grade on every look (post grade gain `[1.10, 1.01, 0.88]`, saturation 1.12 — warmth measured 1.01 vs target 1.71 on the first video); hero in a detailed varsity outfit (teal jacket `#14919b`, cream shirt `#f2e6cf`, navy trim) instead of a plain torso; a mustard mailbox prop (`#d9a441`) dressed into street/plaza scenes of every video.
+- **Narrator + sound identity:** Fish Audio voice at speed 1.4 (see `projects/dont-count-stairs/gen_voice.py`), deadpan delivery, one original callback closer per story (same shape, new words each time). Fixed sound meanings (see `sfx/usage.md` "Channel sound meanings"); pop+click double-hit is the turn sting, reserved for the reframe/turn word.
+- **Shared universe:** Seven's 7-step staircase (warm-coloured bottom step) reappears as a background detail in later videos; each video's law leaves one visible trace in the next.
+- **Guardrails:** caption timing/font, face swaps, avatar proportions and title shapes stay exactly as measured — customization lives inside those bands.
+
+From "dont-count-stairs" (2026-12-18, final 65.6: measured 68.5, visual 59):
+- **Rain box around the camera** (`story.json` rain effects): streaks filled the frame and the rain segment (frames 2860–3079) took ~55 min in CI vs 10–16 min for other segments. Put the rain centre in front of the camera at the subject, count ~300.
+- **Render speed on this machine**: bundled SwiftShader ≈30s/frame; system Chrome `--use-angle=gl --browser-executable=/opt/google/chrome/chrome` ≈0.7s/frame on simple scenes (rain/crowd frames still slow). Free reliable route: GitHub Actions matrix (20 jobs, public repo) — combine job must `apt-get install ffmpeg` first (runner image has none; failed with exit 127).
+- **Mux without `-shortest`** when combining frames + mixed WAV: `-shortest` trimmed the silent end hold to −0.01s (1.05s after removing it).
+- **Camera movement still too weak** (frame change median 1.90 vs target 9.62, category 42): push-ins of 15–25% at dist 12–15 barely move the frame at 2fps sampling — travel more, drift sideways, and dress wide-shot foregrounds (front-corner barrels/banners; hero needs outfit detail, plain torso reads as a slab in close-ups).
+
 From the user's sound pack (2026-11-21):
 - **Use the user's 18 labelled sounds in every video**, as `sfx/usage.md` says: pops and clicks on appearances and changes,
   whooshes on whips, risers ending on reveals (`lead` = the riser's length), `transition` on changes of place or time,
@@ -78,3 +91,4 @@ Earlier:
 
 - **Scenes are too still / frames too empty** (first two tests): push-ins of 15-25 %, crowds and effects in every shot. Camera rose from 48 to 78 and detail from 50-56 to 75 on rain-liars. Now the default in the story helpers (`projects/rain-liars/make_story.py`).
 - **Pauses too long:** `scripts/tighten_pauses.py` shortens them in the recording.
+- **verify_final.py OOM** (dont-count-stairs): it loaded all frames into RAM (~9GB for 146s) and killed the machine twice. Now streams frames, keeping only masks/diffs/tiles (`scripts/verify_final.py`).

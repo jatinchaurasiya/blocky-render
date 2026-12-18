@@ -1,5 +1,6 @@
 """Checks a draft script against the measured shape of the sample scripts, and for wording copied from them.
-usage: python script_check.py <script.txt> [--family world|timetravel] [--samples <dir>] [--ngrams <file.json>]
+usage: python script_check.py <script.txt> [--family world|timetravel|short] [--samples <dir>] [--ngrams <file.json>]
+       (--family short = this channel's 45-70s format: 165-215 words, world structure, all 12 parts compressed)
        python script_check.py --build-ngrams <samples dir> <out.json>      (studio owner only; makes the fingerprint file)
 
 The ranges are the min and max measured over the samples (see references/title-script-style.md).
@@ -45,6 +46,7 @@ if family is None: family = "world" if low.startswith("in this world") else ("ti
 RANGES = {   # (sample min, sample max) per family
     "world":      {"words": (370, 435), "sentences": (49, 68), "median sentence": (5, 7), "longest sentence": (16, 25), "sentences of 4 words or fewer %": (22, 41), "sentences starting And %": (4, 13), "quoted lines": (0, 9)},
     "timetravel": {"words": (225, 246), "sentences": (21, 29), "median sentence": (8, 11), "longest sentence": (20, 20), "sentences of 4 words or fewer %": (14, 28), "sentences starting And %": (0, 7), "quoted lines": (2, 8)},
+    "short":      {"words": (165, 215), "sentences": (26, 38), "median sentence": (5, 7), "longest sentence": (16, 25), "sentences of 4 words or fewer %": (22, 41), "sentences starting And %": (4, 13), "quoted lines": (0, 9)},
 }[family]
 SLACK = {"words": 15, "sentences": 5, "median sentence": 0.5, "longest sentence": 3, "sentences of 4 words or fewer %": 5, "sentences starting And %": 4, "quoted lines": 2}
 first_words = [words_of(s)[0] for s in sents if words_of(s)]
@@ -63,7 +65,7 @@ for k, (lo, hi) in RANGES.items():
     row(k, f"{got[k]}  (samples {lo} to {hi})", lo - SLACK[k] <= got[k] <= hi + SLACK[k])
 
 print("structure")
-if family == "world":
+if family in ("world", "short"):
     row("opens 'In this world,'", sents[0][:60], low.startswith("in this world,"))
     ys = next((i for i, s in enumerate(sents) if s.lower().startswith("you see,")), None)
     row("'You see,' in the first 8 %", "absent" if ys is None else f"at {where(ys)} %", ys is not None and where(ys) <= 8)

@@ -47,3 +47,22 @@ How to place them:
 | `crowd_panic` | 11.73 s | background layer (give it `dur`) | Crowd Screaming |
 | `crowd_cheer` | 5.13 s | background layer (give it `dur`) | Short Crowd Cheer 2.flac |
 | `hiss` | 3.0 s | single event | Steam.wav |
+
+## Channel sound meanings (locked 2026-12-19)
+
+Fixed meanings on every video — consistency is the identity. Alternate pop variants, never the same pop twice running.
+
+| Sound | Fixed meaning |
+|---|---|
+| `pop_soft_in` / `pop_b` / `pop_c` / `pop_soft` | something appears or changes (rotate variants) |
+| `bell_pop` | the reframe/reveal — once per video, never elsewhere |
+| pop + `click` (same frame) | the turn sting (channel audio logo) |
+| `whoosh_air` | whip-in to a new subject |
+| `whoosh_quick` / `whoosh_short` | small fast move or gesture |
+| `transition` | change of place or time |
+| `riser` (lead = 1.84) | builds into the turn cut; `riser_fear` before the disaster; `riser_burst` into the act's first success |
+| `clock_tick` | waiting/counting, gain −8 |
+| `loading_anim` / `loading_soft` | something being built, gain −7 |
+| `camera_shutter` | a held reveal/freeze |
+| `money` | money or reward only |
+| rain/fire/crowd layers | as listed above, under everything |
