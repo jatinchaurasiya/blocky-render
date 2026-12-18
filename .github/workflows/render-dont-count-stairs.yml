@@ -51,6 +51,8 @@ jobs:
           pattern: frames-*
           path: allframes
           merge-multiple: false
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Assemble frames and mux audio
         run: |
           mkdir -p frames
