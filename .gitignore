@@ -1,0 +1,12 @@
+node_modules/
+out/
+.venv/
+public/audio/
+projects/*/final.json
+projects/*/sheet.json
+projects/*/storyboard.json
+lab/target/target_sheet.jpg
+
+.env
+projects/*/audio/chunk*.mp3
+projects/*/audio/concat.txt
