@@ -10,3 +10,5 @@ lab/target/target_sheet.jpg
 .env
 projects/*/audio/chunk*.mp3
 projects/*/audio/concat.txt
+frames_short/
+frames/
