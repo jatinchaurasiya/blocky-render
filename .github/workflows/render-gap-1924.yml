@@ -1,0 +1,30 @@
+name: Render gap frames 1924-1927
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Build final.json
+        run: npx tsx scripts/build-video.ts projects/dont-count-stairs-short
+      - name: Render frames 1924-1927
+        run: |
+          npx remotion render src/index.ts Final out/seg-gap \
+            --props=projects/dont-count-stairs-short/final.json \
+            --sequence --image-format=jpeg --gl=angle \
+            --chromium-flags='{"enable-unsafe-swiftshader":true}' \
+            --concurrency=2 --timeout=180000 --frames=1924-1927
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-gap
+          path: out/seg-gap
+          retention-days: 3

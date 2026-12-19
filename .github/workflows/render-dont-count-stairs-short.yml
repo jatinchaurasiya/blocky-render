@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        seg: [0, 148, 296, 444, 592, 740, 888, 1036, 1184, 1332, 1480, 1628, 1776, 1928]
+        seg: [0, 148, 296, 444, 592, 740, 888, 1036, 1184, 1332, 1480, 1628, 1776, 1924]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
