@@ -1,0 +1,50 @@
+import React from "react";
+import { Composition } from "remotion";
+import { Demo, DEMO_MOODS } from "./demo/Demo";
+import { DemoCast } from "./demo/DemoCast";
+import { DemoMove, MOVE_FRAMES } from "./demo/DemoMove";
+import { GulfFilm, PART1_FRAMES } from "./gulf/Film";
+import { GulfCut } from "./gulf/Cutout";
+import { GulfDark } from "./gulf/Dark";
+import { DARK_FRAMES, GulfDarkFilm, GulfPart2, GulfPart3, GulfPart4, PART2_FRAMES, PART3_FRAMES, PART4_FRAMES } from "./gulf/DarkFilm";
+import { GulfMapFilm, MAP_FRAMES } from "./gulf/MapFilm";
+import { GulfLook } from "./gulf/Look";
+import { SUB } from "./inkbeat/core/frame";
+import {
+  BERLIN_PART1_FRAMES, BERLIN_PART2_FRAMES, BERLIN_PART3_FRAMES, BERLIN_PART4_FRAMES,
+  BerlinPart1, BerlinPart2, BerlinPart3, BerlinPart4,
+} from "./berlin/BerlinFilm";
+
+// DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
+// DemoCast: the three example characters in a row (a landscape family sheet).
+// DemoMove: a 3 s beat-rig move (sharp). DemoMoveSub: the same at SUB × fps for motion blur (average with ffmpeg tmix).
+export const Root: React.FC = () => (
+  <>
+    <Composition id="Demo" component={Demo} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{ mood: "day", wide: false }} />
+    <Composition id="DemoHero" component={Demo} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{ mood: "dusk", wide: false, hero: true }} />
+    <Composition id="DemoWide" component={Demo} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{ mood: "day", wide: true }} />
+    {DEMO_MOODS.map((m) => (
+      <Composition key={m} id={`Demo-${m}`} component={Demo} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{ mood: m, wide: false }} />
+    ))}
+    <Composition id="DemoCast" component={DemoCast} durationInFrames={30} fps={30} width={1920} height={1080} defaultProps={{ mood: "day" }} />
+    <Composition id="GulfFilm" component={GulfFilm} durationInFrames={PART1_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ audio: true }} />
+    <Composition id="CutMap" component={GulfCut} durationInFrames={30} fps={30} width={1920} height={1080} defaultProps={{ shot: "map" as const }} />
+    <Composition id="CutOffice" component={GulfCut} durationInFrames={30} fps={30} width={1920} height={1080} defaultProps={{ shot: "office" as const }} />
+    <Composition id="DarkOffice" component={GulfDark} durationInFrames={30} fps={30} width={1920} height={1080} defaultProps={{ shot: "office" as const }} />
+    <Composition id="DarkMap" component={GulfDark} durationInFrames={30} fps={30} width={1920} height={1080} defaultProps={{ shot: "map" as const }} />
+    <Composition id="DarkFilm" component={GulfDarkFilm} durationInFrames={DARK_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ audio: true }} />
+    <Composition id="MapFilm" component={GulfMapFilm} durationInFrames={MAP_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ audio: true }} />
+    <Composition id="Part2" component={GulfPart2} durationInFrames={PART2_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ audio: true }} />
+    <Composition id="Part3" component={GulfPart3} durationInFrames={PART3_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ audio: true }} />
+    <Composition id="Part4" component={GulfPart4} durationInFrames={PART4_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ audio: true }} />
+    <Composition id="GulfMap" component={GulfLook} durationInFrames={30} fps={30} width={1920} height={1080} defaultProps={{ shot: "map" as const }} />
+    <Composition id="GulfProps" component={GulfLook} durationInFrames={30} fps={30} width={1920} height={1080} defaultProps={{ shot: "props" as const }} />
+    <Composition id="GulfClose" component={GulfLook} durationInFrames={30} fps={30} width={1920} height={1080} defaultProps={{ shot: "close" as const }} />
+    <Composition id="DemoMove"component={DemoMove} durationInFrames={MOVE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ sub: false }} />
+    <Composition id="DemoMoveSub" component={DemoMove} durationInFrames={MOVE_FRAMES * SUB} fps={30 * SUB} width={1080} height={1920} defaultProps={{ sub: true }} />
+    <Composition id="BerlinPart1" component={BerlinPart1} durationInFrames={BERLIN_PART1_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ audio: false }} />
+    <Composition id="BerlinPart2" component={BerlinPart2} durationInFrames={BERLIN_PART2_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ audio: false }} />
+    <Composition id="BerlinPart3" component={BerlinPart3} durationInFrames={BERLIN_PART3_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ audio: false }} />
+    <Composition id="BerlinPart4" component={BerlinPart4} durationInFrames={BERLIN_PART4_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ audio: false }} />
+  </>
+);

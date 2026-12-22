@@ -12,3 +12,5 @@ projects/*/audio/chunk*.mp3
 projects/*/audio/concat.txt
 frames_short/
 frames/
+trey-dark-toons/build/
+trey-dark-toons/public/audio_chunks/
