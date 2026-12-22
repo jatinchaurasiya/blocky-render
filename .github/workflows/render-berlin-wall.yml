@@ -1,4 +1,4 @@
-name: Render Berlin Wall 1989 (trey-dark-toons)
+name: Render Berlin Wall 1989 (trey-dark-toons 9:16 Short)
 
 on:
   workflow_dispatch:
@@ -21,9 +21,10 @@ jobs:
       - name: Install dependencies
         working-directory: trey-dark-toons
         run: npm ci
-      - name: Preflight 1-frame WebGL check
+      - name: Typecheck & 1-frame 9:16 WebGL preflight
         working-directory: trey-dark-toons
         run: |
+          npx tsc --noEmit
           npx remotion render src/index.ts BerlinPart1 out/preflight \
             --sequence --image-format=jpeg --scale=1 --gl=swangle \
             --concurrency=1 --timeout=240000 --frames=0-0
@@ -37,26 +38,26 @@ jobs:
       max-parallel: 20
       matrix:
         job:
-          - { comp: "BerlinPart1", start: 0, end: 121, offset: 0 }
-          - { comp: "BerlinPart1", start: 122, end: 243, offset: 0 }
-          - { comp: "BerlinPart1", start: 244, end: 365, offset: 0 }
-          - { comp: "BerlinPart1", start: 366, end: 487, offset: 0 }
-          - { comp: "BerlinPart1", start: 488, end: 609, offset: 0 }
-          - { comp: "BerlinPart2", start: 0, end: 101, offset: 610 }
-          - { comp: "BerlinPart2", start: 102, end: 203, offset: 610 }
-          - { comp: "BerlinPart2", start: 204, end: 305, offset: 610 }
-          - { comp: "BerlinPart2", start: 306, end: 407, offset: 610 }
-          - { comp: "BerlinPart2", start: 408, end: 507, offset: 610 }
-          - { comp: "BerlinPart3", start: 0, end: 91, offset: 1118 }
-          - { comp: "BerlinPart3", start: 92, end: 183, offset: 1118 }
-          - { comp: "BerlinPart3", start: 184, end: 275, offset: 1118 }
-          - { comp: "BerlinPart3", start: 276, end: 367, offset: 1118 }
-          - { comp: "BerlinPart3", start: 368, end: 457, offset: 1118 }
-          - { comp: "BerlinPart4", start: 0, end: 116, offset: 1576 }
-          - { comp: "BerlinPart4", start: 117, end: 233, offset: 1576 }
-          - { comp: "BerlinPart4", start: 234, end: 350, offset: 1576 }
-          - { comp: "BerlinPart4", start: 351, end: 467, offset: 1576 }
-          - { comp: "BerlinPart4", start: 468, end: 583, offset: 1576 }
+          - { comp: "BerlinPart1", start: 0, end: 85, offset: 0 }
+          - { comp: "BerlinPart1", start: 86, end: 171, offset: 0 }
+          - { comp: "BerlinPart1", start: 172, end: 257, offset: 0 }
+          - { comp: "BerlinPart1", start: 258, end: 343, offset: 0 }
+          - { comp: "BerlinPart1", start: 344, end: 429, offset: 0 }
+          - { comp: "BerlinPart1", start: 430, end: 514, offset: 0 }
+          - { comp: "BerlinPart1", start: 515, end: 598, offset: 0 }
+          - { comp: "BerlinPart2", start: 0, end: 79, offset: 599 }
+          - { comp: "BerlinPart2", start: 80, end: 159, offset: 599 }
+          - { comp: "BerlinPart2", start: 160, end: 239, offset: 599 }
+          - { comp: "BerlinPart2", start: 240, end: 319, offset: 599 }
+          - { comp: "BerlinPart2", start: 320, end: 399, offset: 599 }
+          - { comp: "BerlinPart2", start: 400, end: 478, offset: 599 }
+          - { comp: "BerlinPart2", start: 479, end: 556, offset: 599 }
+          - { comp: "BerlinPart3", start: 0, end: 71, offset: 1156 }
+          - { comp: "BerlinPart3", start: 72, end: 143, offset: 1156 }
+          - { comp: "BerlinPart3", start: 144, end: 215, offset: 1156 }
+          - { comp: "BerlinPart3", start: 216, end: 287, offset: 1156 }
+          - { comp: "BerlinPart3", start: 288, end: 359, offset: 1156 }
+          - { comp: "BerlinPart3", start: 360, end: 430, offset: 1156 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -76,7 +77,7 @@ jobs:
             --frames=${{ matrix.job.start }}-${{ matrix.job.end }}
       - uses: actions/upload-artifact@v4
         with:
-          name: berlin-seg-${{ matrix.job.offset }}-${{ matrix.job.comp }}-${{ matrix.job.start }}
+          name: berlin916-seg-${{ matrix.job.offset }}-${{ matrix.job.comp }}-${{ matrix.job.start }}
           path: trey-dark-toons/out/seg
           retention-days: 3
 
@@ -88,12 +89,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: berlin-seg-*
+          pattern: berlin916-seg-*
           path: allframes
           merge-multiple: false
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - name: Assemble 2160 frames and mux audio
+      - name: Assemble 1587 frames and mux audio
         run: |
           rm -rf frames_berlin && mkdir -p frames_berlin out
           python3 - <<'PY'
@@ -101,14 +102,14 @@ jobs:
           files = glob.glob('allframes/**/*.jpeg', recursive=True)
           seen = {}
           for f in files:
-              m = re.search(r'berlin-seg-(\d+)-[^/]+/element-(\d+)\.jpeg$', f)
+              m = re.search(r'berlin916-seg-(\d+)-[^/]+/element-(\d+)\.jpeg$', f)
               if not m:
                   continue
               g = int(m.group(1)) + int(m.group(2))
               if g not in seen:
                   seen[g] = f
-          assert len(seen) == 2160, f"expected 2160 frames, got {len(seen)}"
-          missing = [i for i in range(2160) if i not in seen]
+          assert len(seen) == 1587, f"expected 1587 frames, got {len(seen)}"
+          missing = [i for i in range(1587) if i not in seen]
           assert not missing, missing[:10]
           for i in sorted(seen):
               shutil.copy(seen[i], f'frames_berlin/{i:06d}.jpg')
@@ -116,10 +117,10 @@ jobs:
           PY
           ffmpeg -y -framerate 30 -i frames_berlin/%06d.jpg -i trey-dark-toons/public/berlin_mix.wav \
             -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k \
-            out/berlin-wall-1989.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=nw=1 out/berlin-wall-1989.mp4
+            out/berlin-wall-1989-9x16.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of default=nw=1 out/berlin-wall-1989-9x16.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: berlin-wall-1989-mp4
-          path: out/berlin-wall-1989.mp4
+          name: berlin-wall-1989-9x16-mp4
+          path: out/berlin-wall-1989-9x16.mp4
           retention-days: 7

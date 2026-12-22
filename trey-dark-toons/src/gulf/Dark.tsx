@@ -1,7 +1,7 @@
 // Dark, cinematic look-dev: low-key light, warm practicals against cold moonlight, light shafts, heavy vignette and
 // 2.39:1 bars. The drawn cut-out characters use a lit material here, so lamps and shadow fall across them.
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import { useFonts } from "../inkbeat/core/frame";
 import { M, boxG, canvasTex, coreMat, cylG, sphG } from "../inkbeat/core/kit";
@@ -51,8 +51,17 @@ export const WAR = dark(
 );
 
 // ------------------------------------------------------------------ cinema dressing
-/** 2.39:1 bars over a 16:9 frame */
+/** 2.39:1 bars over 16:9 frames; subtle top/bottom edge vignette on 9:16 vertical Shorts */
 export const Bars: React.FC = () => {
+  const { width, height } = useVideoConfig();
+  if (height > width) {
+    return (
+      <>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 110, background: "linear-gradient(to bottom, rgba(0,0,0,0.72), transparent)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 220, background: "linear-gradient(to top, rgba(0,0,0,0.82), transparent)", pointerEvents: "none" }} />
+      </>
+    );
+  }
   const h = (1080 - 1920 / 2.39) / 2;
   return (
     <>

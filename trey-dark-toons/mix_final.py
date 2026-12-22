@@ -7,7 +7,7 @@ import numpy as np
 PROJ = Path(__file__).resolve().parent
 SFX_LIB = PROJ.parent / "sfx"
 SR = 48000
-LEN = 72.00
+LEN = 52.90
 N = int(LEN * SR)
 
 def load_mono(path, sr=SR):
@@ -86,24 +86,24 @@ def main():
         clips[k] = c / max(1e-6, float(np.abs(c).max()))
 
     events = []
-    # Soft whooshes ending on every major cut
-    for cut in [7.52, 14.16, 20.34, 26.18, 32.44, 37.26, 44.30, 52.54, 58.68, 65.14]:
-        events.append(("wh", cut - 0.35, -8.0))
-    # Booms on key reveals and 3D stamps
-    for bt in [0.05, 11.92, 30.30, 57.50, 58.74, 65.14]:
-        events.append(("boom", bt, -7.0))
+    # Soft whooshes ending on every fast cut (1.2-2.6s retention cadence)
+    for cut in [1.76, 4.14, 10.06, 13.30, 15.32, 16.98, 19.96, 21.44, 23.84, 25.96, 29.14, 31.00, 32.96, 38.54, 40.58, 41.92, 44.64, 46.88, 49.52]:
+        events.append(("wh", cut - 0.30, -9.0))
+    # Booms on opening hook, 3D stamps, gate lift, and epilogue
+    for bt in [0.03, 1.76, 14.66, 27.88, 46.02, 46.88, 49.52]:
+        events.append(("boom", bt, -7.5))
     # Typewriter ticks when LowerThird slugs type on
-    for t0 in [0.55, 7.95, 14.65, 20.75, 28.80, 32.80, 44.75, 52.85, 59.05]:
-        for k in range(6):
+    for t0 in [0.35, 10.50, 15.70, 20.30, 26.20, 29.50, 38.90, 42.20, 47.10]:
+        for k in range(5):
             events.append(("tock" if k % 2 else "tick", t0 + k * 0.08, -14.0))
-    # Map pins & routes landing
-    for pt in [3.60, 4.40, 4.90, 39.46, 41.36, 42.66]:
+    # Map pins, pills & routes landing on exact words
+    for pt in [6.20, 8.00, 8.54, 33.22, 34.54, 35.96, 37.28]:
         events.append(("pop" if int(pt * 10) % 2 else "click", pt, -10.0))
-    # Phone ringing in Bornholmer Strasse guard post (Part 3: 44.30 + 4.6..7.6)
-    events.append(("ring", 48.95, -9.0))
-    events.append(("ring", 50.45, -9.0))
+    # Phone ringing in Bornholmer Strasse guard post ("called headquarters... Nobody answered.")
+    events.append(("ring", 39.40, -9.5))
+    events.append(("ring", 40.85, -9.5))
     # Wall celebration crowd cheer
-    events.append(("cheer", 58.95, -13.0))
+    events.append(("cheer", 46.95, -13.0))
 
     sfx = np.zeros(N, np.float32)
     for kind, at_s, db in events:

@@ -11,8 +11,8 @@ import { GulfMapFilm, MAP_FRAMES } from "./gulf/MapFilm";
 import { GulfLook } from "./gulf/Look";
 import { SUB } from "./inkbeat/core/frame";
 import {
-  BERLIN_PART1_FRAMES, BERLIN_PART2_FRAMES, BERLIN_PART3_FRAMES, BERLIN_PART4_FRAMES,
-  BerlinPart1, BerlinPart2, BerlinPart3, BerlinPart4,
+  BERLIN_PART1_FRAMES, BERLIN_PART2_FRAMES, BERLIN_PART3_FRAMES,
+  BerlinPart1, BerlinPart2, BerlinPart3,
 } from "./berlin/BerlinFilm";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
@@ -42,9 +42,8 @@ export const Root: React.FC = () => (
     <Composition id="GulfClose" component={GulfLook} durationInFrames={30} fps={30} width={1920} height={1080} defaultProps={{ shot: "close" as const }} />
     <Composition id="DemoMove"component={DemoMove} durationInFrames={MOVE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ sub: false }} />
     <Composition id="DemoMoveSub" component={DemoMove} durationInFrames={MOVE_FRAMES * SUB} fps={30 * SUB} width={1080} height={1920} defaultProps={{ sub: true }} />
-    <Composition id="BerlinPart1" component={BerlinPart1} durationInFrames={BERLIN_PART1_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ audio: false }} />
-    <Composition id="BerlinPart2" component={BerlinPart2} durationInFrames={BERLIN_PART2_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ audio: false }} />
-    <Composition id="BerlinPart3" component={BerlinPart3} durationInFrames={BERLIN_PART3_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ audio: false }} />
-    <Composition id="BerlinPart4" component={BerlinPart4} durationInFrames={BERLIN_PART4_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ audio: false }} />
+    <Composition id="BerlinPart1" component={BerlinPart1} durationInFrames={BERLIN_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="BerlinPart2" component={BerlinPart2} durationInFrames={BERLIN_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="BerlinPart3" component={BerlinPart3} durationInFrames={BERLIN_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );

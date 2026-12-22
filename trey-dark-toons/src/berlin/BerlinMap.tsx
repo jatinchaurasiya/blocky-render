@@ -1,4 +1,4 @@
-// Satellite map scenes for "Berlin, November 9, 1989" (Part 1 opening, Part 3 crossing surge, Part 4 epilogue).
+// Vertical 9:16 (1080x1920) satellite map scenes for "Berlin, November 9, 1989" Short.
 import { useThree } from "@react-three/fiber";
 import { ThreeCanvas } from "@remotion/three";
 import React from "react";
@@ -6,7 +6,7 @@ import { AbsoluteFill, continueRender, delayRender, staticFile } from "remotion"
 import * as THREE from "three";
 import type { V3 } from "../inkbeat/types";
 
-const W = 1920, H = 1080;
+const W = 1080, H = 1920;
 const SANS = "Poppins, Helvetica, Arial, sans-serif";
 const SERIF = 'Georgia, "Times New Roman", serif';
 const CRIMSON = "#e0364a", IVORY = "#f4f1ea", GOLD = "#d9b25a";
@@ -23,13 +23,11 @@ const back = (x: number) => {
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 export const mixV = (a: V3, b: V3, k: number): V3 => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
 
-// Web Mercator projection matching the Esri tile grids in public/maps/
 const mx = (lon: number) => (lon + 180) / 360;
 const my = (lat: number) => (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2;
 
 export type MapSheet = { file: string; x0: number; x1: number; y0: number; y1: number; cx: number; cy: number; scale: number };
 
-// z=13, x=4397..4404, y=2683..2690 (8x8 grid covering East & West Berlin)
 export const BERLIN: MapSheet = {
   file: "maps/berlin_sat.jpg",
   x0: 4397 / 8192,
@@ -39,18 +37,6 @@ export const BERLIN: MapSheet = {
   cx: 4401 / 8192,
   cy: 2687 / 8192,
   scale: 8000,
-};
-
-// z=6, x=32..39, y=18..25 (8x8 grid covering Europe & Germany)
-export const EUROPE: MapSheet = {
-  file: "maps/germany_sat.jpg",
-  x0: 32 / 64,
-  x1: 40 / 64,
-  y0: 18 / 64,
-  y1: 26 / 64,
-  cx: mx(13.405),
-  cy: my(52.52),
-  scale: 80,
 };
 
 export const atMap = (s: MapSheet, lon: number, lat: number, h = 0): V3 => [(mx(lon) - s.cx) * s.scale, h, (my(lat) - s.cy) * s.scale];
@@ -71,8 +57,8 @@ const drift = (c: MapCam, t: number, amp: number): MapCam => {
   const n = (a: number, b: number, p: number) => Math.sin(t * a + p) * 0.6 + Math.sin(t * b + p * 1.7) * 0.4;
   return {
     ...c,
-    look: [c.look[0] + n(0.9, 1.9, 1) * amp * d, c.look[1], c.look[2] + n(0.8, 2.1, 3) * amp * d],
-    roll: (c.roll ?? 0) + n(0.6, 1.3, 5) * amp * 18,
+    look: [c.look[0] + n(1.1, 2.2, 1) * amp * d, c.look[1], c.look[2] + n(0.9, 2.3, 3) * amp * d],
+    roll: (c.roll ?? 0) + n(0.7, 1.5, 5) * amp * 18,
   };
 };
 
@@ -150,7 +136,7 @@ const Terrain: React.FC<{ s: MapSheet }> = ({ s }) => {
   );
 };
 
-// ------------------------------------------------------------------ SVG & HTML overlays
+// ------------------------------------------------------------------ 9:16 SVG & HTML overlays
 const pathOf = (P: Proj, pts: V3[], close = false) => {
   let d = "";
   pts.forEach((p, i) => {
@@ -160,7 +146,7 @@ const pathOf = (P: Proj, pts: V3[], close = false) => {
   return d + (close ? "Z" : "");
 };
 
-const Border: React.FC<{ P: Proj; pts: V3[]; grow?: number; close?: boolean; w?: number; color?: string; op?: number }> = ({ P, pts, grow = 1, close = false, w = 3.5, color = "#f97316", op = 1 }) => {
+const Border: React.FC<{ P: Proj; pts: V3[]; grow?: number; close?: boolean; w?: number; color?: string; op?: number }> = ({ P, pts, grow = 1, close = false, w = 4, color = "#f97316", op = 1 }) => {
   const d = pathOf(P, pts, close);
   const dash = { pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1 - cl(grow) };
   return (
@@ -185,7 +171,7 @@ const Route: React.FC<{ P: Proj; a: V3; b: V3; grow: number; lift?: number; colo
     <g fill="none" strokeLinecap="round">
       <path d={pathOf(P, [a, b])} stroke="#000" strokeWidth={5} opacity={0.3 * cl(grow)} filter="url(#glow)" {...dash} />
       <path d={d} stroke={color} strokeWidth={9} opacity={0.35} filter="url(#glow)" {...dash} />
-      <path d={d} stroke={color} strokeWidth={2.8} {...dash} />
+      <path d={d} stroke={color} strokeWidth={3} {...dash} />
       {grow > 0 && grow < 1 ? <circle cx={head.x} cy={head.y} r={5.5} fill="#fff" filter="url(#glow)" /> : null}
     </g>
   );
@@ -228,22 +214,22 @@ const Pin: React.FC<{ P: Proj; p: V3; text: string; k: number; color?: string; f
   );
 };
 
-const Strip: React.FC<{ x: number; y: number; text: string; k: number; rot?: number; size?: number; bg?: string; fg?: string }> = ({ x, y, text, k, rot = -3, size = 34, bg = "#0c0c10", fg = "#fff" }) =>
+const Strip: React.FC<{ x: number; y: number; text: string; k: number; rot?: number; size?: number; bg?: string; fg?: string }> = ({ x, y, text, k, rot = -3, size = 32, bg = "#0c0c10", fg = "#fff" }) =>
   k <= 0 ? null : (
     <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) rotate(${rot}deg) scale(${mix(1.45, 1, back(k))})`, opacity: cl(k * 4), background: bg, color: fg, font: `800 ${size}px ${SANS}`, letterSpacing: "0.04em", padding: "6px 18px 4px", whiteSpace: "nowrap", boxShadow: "0 10px 30px rgba(0,0,0,.65)" }}>{text}</div>
   );
 
-const Tag: React.FC<{ x: number; y: number; text: string; k: number; size?: number; inv?: boolean }> = ({ x, y, text, k, size = 30, inv }) =>
+const Tag: React.FC<{ x: number; y: number; text: string; k: number; size?: number; inv?: boolean }> = ({ x, y, text, k, size = 26, inv }) =>
   k <= 0 ? null : (
     <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) translateY(${(1 - ease(k)) * 16}px)`, opacity: ease(k), background: inv ? "#c1272d" : IVORY, color: inv ? "#fff" : "#c1272d", font: `700 ${size}px ${SANS}`, padding: "6px 16px 4px", whiteSpace: "nowrap", boxShadow: "0 8px 24px rgba(0,0,0,.55)" }}>{text}</div>
   );
 
 const Header: React.FC<{ text: string; k: number }> = ({ text, k }) => (
-  <div style={{ position: "absolute", left: 120, top: 174, font: `italic 700 50px ${SERIF}`, color: IVORY, opacity: ease(k), letterSpacing: "0.02em", textShadow: "0 4px 22px rgba(0,0,0,.9)", transform: `translateY(${(1 - ease(k)) * -12}px)` }}>{text}</div>
+  <div style={{ position: "absolute", left: 48, top: 120, font: `italic 700 44px ${SERIF}`, color: IVORY, opacity: ease(k), letterSpacing: "0.02em", textShadow: "0 4px 22px rgba(0,0,0,.9)", transform: `translateY(${(1 - ease(k)) * -12}px)` }}>{text}</div>
 );
 
 const Slug: React.FC<{ text: string }> = ({ text }) => (
-  <div style={{ position: "absolute", right: 120, top: 164, font: '700 25px "Courier New", Courier, monospace', letterSpacing: "0.14em", color: "rgba(243,236,220,.7)", textShadow: "0 2px 10px rgba(0,0,0,.9)" }}>{text}</div>
+  <div style={{ position: "absolute", right: 44, top: 64, font: '700 22px "Courier New", Courier, monospace', letterSpacing: "0.14em", color: "rgba(243,236,220,.74)", textShadow: "0 2px 10px rgba(0,0,0,.9)" }}>{text}</div>
 );
 
 export type MapShot = { sheet: MapSheet; cam: MapCam; wash: string; washK: number; filter: string; svg: (P: Proj) => React.ReactNode; html: (P: Proj) => React.ReactNode };
@@ -257,7 +243,7 @@ export const BerlinMapFrame: React.FC<{ sh: MapShot; id: number }> = ({ sh, id }
         <Terrain s={sh.sheet} />
       </ThreeCanvas>
       <AbsoluteFill style={{ background: sh.wash, mixBlendMode: "multiply", opacity: sh.washK }} />
-      <AbsoluteFill style={{ backdropFilter: "blur(7px)", WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 12%, transparent 34%, transparent 70%, #000 92%, #000 100%)", maskImage: "linear-gradient(to bottom, #000 0%, #000 12%, transparent 34%, transparent 70%, #000 92%, #000 100%)" }} />
+      <AbsoluteFill style={{ backdropFilter: "blur(6px)", WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 10%, transparent 28%, transparent 74%, #000 92%, #000 100%)", maskImage: "linear-gradient(to bottom, #000 0%, #000 10%, transparent 28%, transparent 74%, #000 92%, #000 100%)" }} />
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
         <defs>
           <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
@@ -266,7 +252,7 @@ export const BerlinMapFrame: React.FC<{ sh: MapShot; id: number }> = ({ sh, id }
         </defs>
         {sh.svg(P)}
       </svg>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse 78% 70% at 50% 52%, transparent 34%, rgba(4,2,6,.55) 74%, rgba(2,1,3,.93) 100%)" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 78% 70% at 50% 48%, transparent 34%, rgba(4,2,6,.55) 74%, rgba(2,1,3,.92) 100%)" }} />
       {sh.html(P)}
     </AbsoluteFill>
   );
@@ -292,22 +278,22 @@ const CHECKPOINT = atMap(BERLIN, 13.3904, 52.5075);
 const CHARCOAL = "grayscale(0.9) contrast(1.35) brightness(1.0)";
 const BLOOD = "grayscale(0.55) contrast(1.24) brightness(0.84)";
 
-// Shot A (0.00 - 7.52s): "Berlin, November 9, 1989. For twenty-eight years, a concrete wall split the city in two."
+// Shot B (4.14 - 10.06 s): "November 9th, 1989. For twenty-eight years, concrete split East and West Berlin in half."
 export const shotBerlinDivide = (u: number, t: number): MapShot => {
-  const c = atMap(BERLIN, 13.395, 52.522);
+  const c = atMap(BERLIN, 13.392, 52.522);
   const cam = drift(
     camAt(
       [
-        { t: 0, pos: [c[0] - 0.6, 4.9, c[2] + 3.2], look: c, fov: 35, roll: -5 },
-        { t: 3.4, pos: [c[0] + 0.1, 3.3, c[2] + 2.3], look: [c[0], 0, c[2] - 0.1], fov: 33, roll: -1 },
-        { t: 7.52, pos: [c[0] + 0.6, 2.7, c[2] + 1.9], look: [c[0] + 0.05, 0, c[2] - 0.12], fov: 32, roll: 2 },
+        { t: 0, pos: [c[0] - 0.5, 4.9, c[2] + 3.0], look: [c[0], 0, c[2] - 0.08], fov: 48, roll: -5 },
+        { t: 2.0, pos: [c[0] + 0.1, 3.5, c[2] + 2.3], look: [c[0], 0, c[2] - 0.12], fov: 44, roll: -1 },
+        { t: 5.92, pos: [c[0] + 0.4, 2.8, c[2] + 1.85], look: [c[0], 0, c[2] - 0.14], fov: 42, roll: 2 },
       ],
       u,
     ),
     t,
-    0.0028,
+    0.003,
   );
-  const wallSplit = ease((u - 3.4) / 1.4);
+  const wallSplit = ease((u - 1.9) / 1.1);
   return {
     sheet: BERLIN,
     cam,
@@ -317,42 +303,42 @@ export const shotBerlinDivide = (u: number, t: number): MapShot => {
     svg: (P) => (
       <>
         <path d={pathOf(P, WEST_POLY, true)} fill="#22457a" opacity={0.28 * wallSplit} />
-        <Border P={P} pts={WALL_LINE} grow={ease((u - 0.6) / 3.4)} w={4.2} color="#f97316" />
-        <Ring P={P} c={BRANDENBURG} r={0.28} grow={(u - 4.8) / 0.6} spin={u * 0.4} n={24} w={0.025} color={GOLD} />
+        <Border P={P} pts={WALL_LINE} grow={ease((u - 0.35) / 2.2)} w={4.5} color="#f97316" />
+        <Ring P={P} c={BRANDENBURG} r={0.26} grow={(u - 2.2) / 0.5} spin={u * 0.45} n={24} w={0.024} color={GOLD} />
       </>
     ),
     html: (P) => (
       <>
-        <Header text="Berlin, 9 November 1989" k={(u - 0.1) / 0.5} />
-        <Strip x={P(atMap(BERLIN, 13.345, 52.522)).x} y={P(atMap(BERLIN, 13.345, 52.522)).y} text="WEST BERLIN" k={(u - 4.4) / 0.3} rot={-2} size={34} bg="#1f3d7a" fg="#fff" />
-        <Strip x={P(atMap(BERLIN, 13.432, 52.53)).x} y={P(atMap(BERLIN, 13.432, 52.53)).y} text="EAST BERLIN" k={(u - 4.9) / 0.3} rot={2} size={34} bg="#b82424" fg="#fff" />
-        <Tag x={P(BRANDENBURG).x + 250} y={P(BRANDENBURG).y + 42} text={"1961\u20131989 \u00B7 28 YEARS"} k={(u - 3.6) / 0.35} size={28} inv />
+        <Header text="November 9, 1989" k={(u - 0.06) / 0.35} />
+        <Strip x={280} y={770} text="WEST BERLIN" k={(u - 4.35) / 0.25} rot={-3} size={32} bg="#1f3d7a" fg="#fff" />
+        <Strip x={795} y={650} text="EAST BERLIN" k={(u - 3.82) / 0.25} rot={2} size={32} bg="#b82424" fg="#fff" />
+        <Tag x={P(BRANDENBURG).x + 90} y={Math.min(1100, P(BRANDENBURG).y + 110)} text={"1961\u20131989 \u00B7 28 YEARS"} k={(u - 2.04) / 0.28} size={26} inv />
         <Slug text="ARCHIVE 01 // DIVIDED BERLIN" />
       </>
     ),
   };
 };
 
-// Shot G (37.26 - 44.30s): "Tens of thousands marched toward the border — Bornholmer Strasse, Checkpoint Charlie, and the Brandenburg Gate."
+// Shot H (32.96 - 38.54 s): "Twenty thousand citizens flooded Bornholmer Strasse, Checkpoint Charlie, and the Brandenburg Gate."
 export const shotBerlinSurge = (u: number, t: number): MapShot => {
-  const f = atMap(BERLIN, 13.395, 52.532);
+  const f = atMap(BERLIN, 13.392, 52.528);
   const cam = drift(
     camAt(
       [
-        { t: 0, pos: [f[0] + 0.9, 3.8, f[2] + 2.9], look: [f[0], 0, f[2]], fov: 35, roll: 4 },
-        { t: 3.5, pos: [f[0] + 0.2, 3.2, f[2] + 2.5], look: [f[0] - 0.05, 0, f[2] - 0.04], fov: 34, roll: 1 },
-        { t: 7.04, pos: [f[0] - 0.3, 2.8, f[2] + 2.2], look: [f[0] - 0.08, 0, f[2] - 0.06], fov: 33, roll: -2 },
+        { t: 0, pos: [f[0] + 0.7, 3.8, f[2] + 2.75], look: [f[0], 0, f[2] - 0.05], fov: 48, roll: 4 },
+        { t: 2.6, pos: [f[0] + 0.15, 3.2, f[2] + 2.35], look: [f[0] - 0.04, 0, f[2] - 0.06], fov: 45, roll: 1 },
+        { t: 5.58, pos: [f[0] - 0.2, 2.8, f[2] + 2.05], look: [f[0] - 0.06, 0, f[2] - 0.08], fov: 43, roll: -2 },
       ],
       u,
     ),
     t,
-    0.0028,
+    0.003,
   );
   const flows: [V3, V3, number][] = [
-    [atMap(BERLIN, 13.445, 52.558), BORNHOLMER, 0.7],
-    [atMap(BERLIN, 13.455, 52.542), BORNHOLMER, 1.3],
-    [atMap(BERLIN, 13.448, 52.512), CHECKPOINT, 2.0],
-    [atMap(BERLIN, 13.44, 52.522), BRANDENBURG, 2.6],
+    [atMap(BERLIN, 13.445, 52.558), BORNHOLMER, 0.4],
+    [atMap(BERLIN, 13.455, 52.542), BORNHOLMER, 0.9],
+    [atMap(BERLIN, 13.448, 52.512), CHECKPOINT, 1.8],
+    [atMap(BERLIN, 13.44, 52.522), BRANDENBURG, 2.8],
   ];
   return {
     sheet: BERLIN,
@@ -362,46 +348,46 @@ export const shotBerlinSurge = (u: number, t: number): MapShot => {
     filter: BLOOD,
     svg: (P) => (
       <>
-        <Border P={P} pts={WALL_LINE} grow={1} w={3.6} color="#e0364a" />
+        <Border P={P} pts={WALL_LINE} grow={1} w={3.8} color="#e0364a" />
         {flows.map(([a, b, s], i) => (
-          <Route key={i} P={P} a={a} b={b} grow={(u - s) / 1.15} lift={0.14} color="#ffe8a8" />
+          <Route key={i} P={P} a={a} b={b} grow={(u - s) / 1.0} lift={0.14} color="#ffe8a8" />
         ))}
-        <Ring P={P} c={BORNHOLMER} r={0.2 + 0.04 * Math.sin(u * 5)} grow={(u - 2.1) / 0.5} spin={u * 0.5} n={20} w={0.025} color={GOLD} />
-        <Ring P={P} c={CHECKPOINT} r={0.18} grow={(u - 4.0) / 0.45} spin={-u * 0.4} n={18} w={0.022} color="#fff" />
-        <Ring P={P} c={BRANDENBURG} r={0.2} grow={(u - 5.3) / 0.45} spin={u * 0.4} n={20} w={0.024} color={GOLD} />
+        <Ring P={P} c={BORNHOLMER} r={0.2 + 0.04 * Math.sin(u * 5)} grow={(u - 1.45) / 0.45} spin={u * 0.5} n={20} w={0.025} color={GOLD} />
+        <Ring P={P} c={CHECKPOINT} r={0.18} grow={(u - 2.9) / 0.45} spin={-u * 0.4} n={18} w={0.022} color="#fff" />
+        <Ring P={P} c={BRANDENBURG} r={0.2} grow={(u - 4.2) / 0.45} spin={u * 0.4} n={20} w={0.024} color={GOLD} />
       </>
     ),
     html: (P) => (
       <>
-        <Header text="Crowds converge on the Wall" k={(u - 0.1) / 0.4} />
-        <Pin P={P} p={BORNHOLMER} text={"Bornholmer Stra\u00dfe"} k={(u - 2.2) / 0.3} color="#c1272d" up={36} size={25} />
-        <Pin P={P} p={CHECKPOINT} text="Checkpoint Charlie" k={(u - 4.1) / 0.3} color="#284894" up={42} size={24} />
-        <Pin P={P} p={BRANDENBURG} text="Brandenburg Gate" k={(u - 5.4) / 0.3} color="#d99a1e" fg="#14100c" up={64} size={25} />
-        <Strip x={330} y={795} text="TENS OF THOUSANDS" k={(u - 0.9) / 0.25} rot={-3} size={40} bg={IVORY} fg="#c1272d" />
+        <Header text="Crowds converge on the Wall" k={(u - 0.05) / 0.35} />
+        <Strip x={340} y={295} text="20,000+ AT THE WALL" k={(u - 0.25) / 0.22} rot={-3} size={34} bg={IVORY} fg="#c1272d" />
+        <Pin P={P} p={BORNHOLMER} text={"Bornholmer Stra\u00dfe"} k={(u - 1.56) / 0.25} color="#c1272d" up={42} size={24} />
+        <Pin P={P} p={CHECKPOINT} text="Checkpoint Charlie" k={(u - 2.98) / 0.25} color="#284894" up={38} size={23} />
+        <Pin P={P} p={BRANDENBURG} text="Brandenburg Gate" k={(u - 4.3) / 0.25} color="#d99a1e" fg="#14100c" up={96} size={24} />
         <Slug text="ARCHIVE 04 // 21:00 CET" />
       </>
     ),
   };
 };
 
-// Shot K (65.14 - 72.00s): "One unbriefed line on live TV ended twenty-eight years of division in a single night."
+// Shot L (49.52 - 52.90 s): "...twenty-eight years of division in a single night."
 export const shotBerlinEpilogue = (u: number, t: number): MapShot => {
   const c = atMap(BERLIN, 13.385, 52.52);
   const cam = drift(
     camAt(
       [
-        { t: 0, pos: [c[0] - 0.4, 2.5, c[2] + 2.2], look: c, fov: 34, roll: 3 },
-        { t: 6.86, pos: [c[0] + 0.3, 4.1, c[2] + 3.2], look: c, fov: 32, roll: 0 },
+        { t: 0, pos: [c[0] - 0.3, 2.7, c[2] + 2.1], look: c, fov: 46, roll: 3 },
+        { t: 3.38, pos: [c[0] + 0.2, 4.1, c[2] + 2.9], look: c, fov: 44, roll: 0 },
       ],
       u,
     ),
     t,
-    0.002,
+    0.0025,
   );
-  const fadeWall = 1 - ease((u - 1.2) / 2.2);
+  const fadeWall = 1 - ease((u - 0.2) / 1.5);
   const words: [string, number, boolean?][] = [
-    ["One", 0.05], ["unbriefed", 0.35, true], ["line", 0.95], ["ended", 2.1], ["28", 2.6, true], ["years", 3.1],
-    ["of", 3.5], ["division", 3.8], ["in", 4.3], ["a", 4.5], ["single", 4.65, true], ["night.", 5.05],
+    ["One", 0.02], ["unbriefed", 0.16, true], ["sentence", 0.32], ["ended", 0.48], ["28", 0.65, true], ["years", 0.82],
+    ["of", 1.0], ["division", 1.15], ["in", 1.35], ["a", 1.48], ["single", 1.62, true], ["night.", 1.85],
   ];
   return {
     sheet: BERLIN,
@@ -409,20 +395,20 @@ export const shotBerlinEpilogue = (u: number, t: number): MapShot => {
     wash: "#2c1d28",
     washK: 0.82,
     filter: CHARCOAL,
-    svg: (P) => <Border P={P} pts={WALL_LINE} grow={1} w={3.8} color="#f97316" op={fadeWall} />,
+    svg: (P) => <Border P={P} pts={WALL_LINE} grow={1} w={4.0} color="#f97316" op={fadeWall} />,
     html: () => (
       <>
-        <div style={{ position: "absolute", left: 260, top: 380, width: 1400, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "16px 26px", font: `700 72px ${SERIF}`, lineHeight: 1.22, textShadow: "0 4px 20px rgba(0,0,0,.9)" }}>
+        <div style={{ position: "absolute", left: 64, top: 430, width: 952, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "14px 20px", font: `700 58px ${SERIF}`, lineHeight: 1.24, textShadow: "0 4px 20px rgba(0,0,0,.92)" }}>
           {words.map(([w, at0, hot], i) => {
-            const k = cl((u - at0) / 0.18);
+            const k = cl((u - at0) / 0.16);
             return (
-              <span key={i} style={{ opacity: k, transform: `translateY(${(1 - ease(k)) * 12}px)`, color: hot ? "#c1272d" : IVORY, background: hot ? IVORY : "transparent", padding: hot ? "0 14px" : 0, textShadow: hot ? "none" : undefined }}>
+              <span key={i} style={{ opacity: k, transform: `translateY(${(1 - ease(k)) * 12}px)`, color: hot ? "#c1272d" : IVORY, background: hot ? IVORY : "transparent", padding: hot ? "0 12px" : 0, textShadow: hot ? "none" : undefined }}>
                 {w}
               </span>
             );
           })}
         </div>
-        <div style={{ position: "absolute", left: 120, bottom: 164, font: `700 18px ${SANS}`, color: "rgba(244,241,234,.55)", letterSpacing: "0.04em" }}>
+        <div style={{ position: "absolute", left: 44, bottom: 88, font: `700 18px ${SANS}`, color: "rgba(244,241,234,.55)", letterSpacing: "0.04em" }}>
           {"Map imagery \u00A9 Esri, Maxar, Earthstar Geographics"}
         </div>
         <Slug text="9 NOVEMBER 1989 // BERLIN" />
