@@ -1,0 +1,122 @@
+name: Render 1983 Stanislav Petrov (trey-dark-toons 9:16 Short)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Typecheck & 1-frame 9:16 WebGL preflight
+        working-directory: trey-dark-toons
+        run: |
+          npx tsc --noEmit
+          npx remotion render src/index.ts PetrovPart1 out/preflight \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 --frames=0-0
+
+  frames:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job:
+          - { comp: "PetrovPart1", start: 0, end: 74, offset: 0 }
+          - { comp: "PetrovPart1", start: 75, end: 149, offset: 0 }
+          - { comp: "PetrovPart1", start: 150, end: 224, offset: 0 }
+          - { comp: "PetrovPart1", start: 225, end: 299, offset: 0 }
+          - { comp: "PetrovPart1", start: 300, end: 374, offset: 0 }
+          - { comp: "PetrovPart1", start: 375, end: 450, offset: 0 }
+          - { comp: "PetrovPart1", start: 451, end: 526, offset: 0 }
+          - { comp: "PetrovPart2", start: 0, end: 78, offset: 527 }
+          - { comp: "PetrovPart2", start: 79, end: 157, offset: 527 }
+          - { comp: "PetrovPart2", start: 158, end: 236, offset: 527 }
+          - { comp: "PetrovPart2", start: 237, end: 315, offset: 527 }
+          - { comp: "PetrovPart2", start: 316, end: 394, offset: 527 }
+          - { comp: "PetrovPart2", start: 395, end: 473, offset: 527 }
+          - { comp: "PetrovPart2", start: 474, end: 551, offset: 527 }
+          - { comp: "PetrovPart3", start: 0, end: 80, offset: 1079 }
+          - { comp: "PetrovPart3", start: 81, end: 161, offset: 1079 }
+          - { comp: "PetrovPart3", start: 162, end: 242, offset: 1079 }
+          - { comp: "PetrovPart3", start: 243, end: 323, offset: 1079 }
+          - { comp: "PetrovPart3", start: 324, end: 404, offset: 1079 }
+          - { comp: "PetrovPart3", start: 405, end: 483, offset: 1079 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Render ${{ matrix.job.comp }} frames ${{ matrix.job.start }}-${{ matrix.job.end }}
+        working-directory: trey-dark-toons
+        run: |
+          npx remotion render src/index.ts ${{ matrix.job.comp }} out/seg \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 \
+            --frames=${{ matrix.job.start }}-${{ matrix.job.end }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: petrov-seg-${{ matrix.job.offset }}-${{ matrix.job.comp }}-${{ matrix.job.start }}
+          path: trey-dark-toons/out/seg
+          retention-days: 3
+
+  combine:
+    needs: frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: petrov-seg-*
+          path: allframes
+          merge-multiple: false
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Assemble 1563 frames and mux audio
+        run: |
+          rm -rf frames_petrov && mkdir -p frames_petrov out
+          python3 - <<'PY'
+          import glob, re, shutil
+          files = glob.glob('allframes/**/*.jpeg', recursive=True)
+          seen = {}
+          for f in files:
+              m = re.search(r'petrov-seg-(\d+)-[^/]+/element-(\d+)\.jpeg$', f)
+              if not m:
+                  continue
+              g = int(m.group(1)) + int(m.group(2))
+              if g not in seen:
+                  seen[g] = f
+          assert len(seen) == 1563, f"expected 1563 frames, got {len(seen)}"
+          missing = [i for i in range(1563) if i not in seen]
+          assert not missing, missing[:10]
+          for i in sorted(seen):
+              shutil.copy(seen[i], f'frames_petrov/{i:06d}.jpg')
+          print('frames assembled:', len(seen))
+          PY
+          ffmpeg -y -framerate 30 -i frames_petrov/%06d.jpg -i trey-dark-toons/public/petrov_mix.wav \
+            -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k \
+            out/petrov-1983-9x16.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of default=nw=1 out/petrov-1983-9x16.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: petrov-1983-9x16-mp4
+          path: out/petrov-1983-9x16.mp4
+          retention-days: 7

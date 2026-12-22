@@ -14,6 +14,10 @@ import {
   BERLIN_PART1_FRAMES, BERLIN_PART2_FRAMES, BERLIN_PART3_FRAMES,
   BerlinPart1, BerlinPart2, BerlinPart3,
 } from "./berlin/BerlinFilm";
+import {
+  PETROV_PART1_FRAMES, PETROV_PART2_FRAMES, PETROV_PART3_FRAMES,
+  PetrovPart1, PetrovPart2, PetrovPart3,
+} from "./petrov/PetrovFilm";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
@@ -45,5 +49,8 @@ export const Root: React.FC = () => (
     <Composition id="BerlinPart1" component={BerlinPart1} durationInFrames={BERLIN_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="BerlinPart2" component={BerlinPart2} durationInFrames={BERLIN_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="BerlinPart3" component={BerlinPart3} durationInFrames={BERLIN_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="PetrovPart1" component={PetrovPart1} durationInFrames={PETROV_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="PetrovPart2" component={PetrovPart2} durationInFrames={PETROV_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="PetrovPart3" component={PetrovPart3} durationInFrames={PETROV_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );
