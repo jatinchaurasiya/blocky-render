@@ -8,7 +8,28 @@ on:
       - ci/render-berlin-wall.txt
 
 jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Preflight 1-frame WebGL check
+        working-directory: trey-dark-toons
+        run: |
+          npx remotion render src/index.ts BerlinPart1 out/preflight \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 --frames=0-0
+
   frames:
+    needs: preflight
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -50,8 +71,7 @@ jobs:
         working-directory: trey-dark-toons
         run: |
           npx remotion render src/index.ts ${{ matrix.job.comp }} out/seg \
-            --sequence --image-format=jpeg --scale=1 --gl=angle \
-            --chromium-flags='{"enable-unsafe-swiftshader":true}' \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
             --concurrency=1 --timeout=240000 \
             --frames=${{ matrix.job.start }}-${{ matrix.job.end }}
       - uses: actions/upload-artifact@v4
