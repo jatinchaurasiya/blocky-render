@@ -1,0 +1,402 @@
+[
+ {
+  "n": 1,
+  "id": "01_world-candles",
+  "t": 0,
+  "dur": 2.33,
+  "line": "In this world, candles remember your breath.",
+  "look": "DAY_SUN",
+  "set": "fireStreet",
+  "camera": "wide, whip-in, push-in 28 %"
+ },
+ {
+  "n": 2,
+  "id": "02_blow-once",
+  "t": 2.33,
+  "dur": 1.43,
+  "line": "You see, blow out a wick once,",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 36 %"
+ },
+ {
+  "n": 3,
+  "id": "03_smoke-sleeps",
+  "t": 3.77,
+  "dur": 1.8,
+  "line": "and the smoke sleeps warm until morning,",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 34 %"
+ },
+ {
+  "n": 4,
+  "id": "04_morning-match",
+  "t": 5.57,
+  "dur": 1.33,
+  "line": "ready for a fresh match.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 5 %"
+ },
+ {
+  "n": 5,
+  "id": "05_one-rule",
+  "t": 6.9,
+  "dur": 0.87,
+  "line": "One rule: never",
+  "look": "DAY_COOL",
+  "set": "tabletPlaza",
+  "camera": "medium, whip-in, push-in 35 %"
+ },
+ {
+  "n": 6,
+  "id": "06_drinks-fire",
+  "t": 7.77,
+  "dur": 3.6,
+  "line": "blow twice. Blow twice, and that flame drinks every street fire.",
+  "look": "DAY_SUN",
+  "set": "fireStreet",
+  "camera": "medium, push-in 28 %"
+ },
+ {
+  "n": 7,
+  "id": "07_me-forget",
+  "t": 11.37,
+  "dur": 1.97,
+  "line": "And me, I forget which wicks I puffed.",
+  "look": "DAY_SUN",
+  "set": "fireStreet",
+  "camera": "close-up, whip-in, push-in 40 %"
+ },
+ {
+  "n": 8,
+  "id": "08_nora-tags",
+  "t": 13.33,
+  "dur": 1.23,
+  "line": "Nora tags every jar,",
+  "look": "DAY_COOL",
+  "set": "tabletPlaza",
+  "camera": "medium, push-in 36 %"
+ },
+ {
+  "n": 9,
+  "id": "09_calls-twice",
+  "t": 14.57,
+  "dur": 1.93,
+  "line": "calls me Twice now everyone does.",
+  "look": "DAY_COOL",
+  "set": "tabletPlaza",
+  "camera": "close-up, push-in 5 %"
+ },
+ {
+  "n": 10,
+  "id": "10_grandpa-says",
+  "t": 16.5,
+  "dur": 1.17,
+  "line": "Grandpa says one thing:",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium, push-in 23 %"
+ },
+ {
+  "n": 11,
+  "id": "11_snuff-iron",
+  "t": 17.67,
+  "dur": 1.27,
+  "line": "\"Snuff with iron, kid.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium, push-in 26 %"
+ },
+ {
+  "n": 12,
+  "id": "12_breath-steals",
+  "t": 18.93,
+  "dur": 1,
+  "line": "Breath steals fire.\"",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "close-up, push-in 5 %"
+ },
+ {
+  "n": 13,
+  "id": "13_solstice-dusk",
+  "t": 19.93,
+  "dur": 3.17,
+  "line": "Then came Solstice dusk: someone blew the square beacon twice.",
+  "look": "DUSK_MAGENTA",
+  "set": "tabletPlaza",
+  "camera": "wide, whip-in, push-in 29 %"
+ },
+ {
+  "n": 14,
+  "id": "14_whoosh-out",
+  "t": 23.1,
+  "dur": 0.53,
+  "line": "Whoosh.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, push-in 20 %, shake"
+ },
+ {
+  "n": 15,
+  "id": "15_snapped-black",
+  "t": 23.63,
+  "dur": 1.77,
+  "line": "Every plaza lantern snapped black.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, push-in 39 %"
+ },
+ {
+  "n": 16,
+  "id": "16_nora-shutters",
+  "t": 25.4,
+  "dur": 1.4,
+  "line": "Nora bolted her shutters.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium"
+ },
+ {
+  "n": 17,
+  "id": "17_otis-flint",
+  "t": 26.8,
+  "dur": 1.77,
+  "line": "Otis struck flint just a cold spark.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, push-in 28 %, shake"
+ },
+ {
+  "n": 18,
+  "id": "18_bram-torch",
+  "t": 28.57,
+  "dur": 2.7,
+  "line": "Bram swung a torch; it died fast. And",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, whip-in, push-in 30 %"
+ },
+ {
+  "n": 19,
+  "id": "19_vance-40",
+  "t": 31.27,
+  "dur": 3.03,
+  "line": "Mrs Vance counted 40 wicks, panicked, dropped matches.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, push-in 26 %"
+ },
+ {
+  "n": 20,
+  "id": "20_no-ember",
+  "t": 34.3,
+  "dur": 1.03,
+  "line": "No ember caught.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, push-in 29 %"
+ },
+ {
+  "n": 21,
+  "id": "21_night-pressed",
+  "t": 35.33,
+  "dur": 1.27,
+  "line": "Night pressed hard.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "close-up, push-in 5 %"
+ },
+ {
+  "n": 22,
+  "id": "22_understood",
+  "t": 36.6,
+  "dur": 1.2,
+  "line": "That's when I understood.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "close-up, push-in 5 %"
+ },
+ {
+  "n": 23,
+  "id": "23_quote-mentor",
+  "t": 37.8,
+  "dur": 2.57,
+  "line": "\"Snuff with iron, kid. Breath steals fire.\"",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, whip-in, push-in 35 %"
+ },
+ {
+  "n": 24,
+  "id": "24_wind-starves",
+  "t": 40.37,
+  "dur": 1.7,
+  "line": "Wind starves what lungs claimed.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "wide, push-in 15 %, pan/whip"
+ },
+ {
+  "n": 25,
+  "id": "25_iron-chokes",
+  "t": 42.07,
+  "dur": 2.13,
+  "line": "Iron chokes smoke, never flame.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "close-up, push-in 34 %"
+ },
+ {
+  "n": 26,
+  "id": "26_grabbed-snuffer",
+  "t": 44.2,
+  "dur": 1.67,
+  "line": "I grabbed Grandpa's brass snuffer.",
+  "look": "INTERIOR_NEUTRAL",
+  "set": "kitchen",
+  "camera": "medium"
+ },
+ {
+  "n": 27,
+  "id": "27_one-match",
+  "t": 45.87,
+  "dur": 1.47,
+  "line": "One match, no breath.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "close-up, push-in 5 %"
+ },
+ {
+  "n": 28,
+  "id": "28_thock-light",
+  "t": 47.33,
+  "dur": 0.6,
+  "line": "Thock.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, push-in 30 %, shake"
+ },
+ {
+  "n": 29,
+  "id": "29_lantern-gold",
+  "t": 47.93,
+  "dur": 1.3,
+  "line": "One lantern caught gold.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, push-in 38 %"
+ },
+ {
+  "n": 30,
+  "id": "30_snuffed-ash",
+  "t": 49.23,
+  "dur": 1.73,
+  "line": "I snuffed ash, struck flint",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, pan/whip"
+ },
+ {
+  "n": 31,
+  "id": "31_three-bowls",
+  "t": 50.97,
+  "dur": 1.27,
+  "line": "three bowls roared.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "wide, whip-in, push-in 30 %, shake"
+ },
+ {
+  "n": 32,
+  "id": "32_crowd-chanted",
+  "t": 52.23,
+  "dur": 3.07,
+  "line": "Still dim the crowd chanted \"iron, iron, iron\".",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "wide, whip-in, push-in 27 %"
+ },
+ {
+  "n": 33,
+  "id": "33_snuff-strike",
+  "t": 55.3,
+  "dur": 1.43,
+  "line": "Snuff, strike, step back.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, push-in 28 %"
+ },
+ {
+  "n": 34,
+  "id": "34_torch-woke",
+  "t": 56.73,
+  "dur": 2.2,
+  "line": "Torch after torch woke down the street.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, pan/whip"
+ },
+ {
+  "n": 35,
+  "id": "35_grandpa-raised",
+  "t": 58.93,
+  "dur": 1.4,
+  "line": "Grandpa raised his lantern;",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, push-in 26 %"
+ },
+ {
+  "n": 36,
+  "id": "36_nora-silent",
+  "t": 60.33,
+  "dur": 1.53,
+  "line": "Nora stepped out silent.",
+  "look": "NIGHT_EMBER",
+  "set": "tabletPlaza",
+  "camera": "medium, push-in 24 %"
+ },
+ {
+  "n": 37,
+  "id": "37_coda-court",
+  "t": 61.87,
+  "dur": 1.9,
+  "line": "Now Solstice lanterns burn till dawn.",
+  "look": "NIGHT_EMBER",
+  "set": "fireCourtyard",
+  "camera": "wide, whip-in, push-in 29 %"
+ },
+ {
+  "n": 38,
+  "id": "38_call-me-twice",
+  "t": 63.77,
+  "dur": 1.9,
+  "line": "They call me Twice for saving the flame.",
+  "look": "NIGHT_EMBER",
+  "set": "fireCourtyard",
+  "camera": "close-up, push-in 5 %"
+ },
+ {
+  "n": 39,
+  "id": "39_hall-candles",
+  "t": 65.67,
+  "dur": 1.4,
+  "line": "Now hall candles burn low,",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "medium, pull-back x1.2, pan/whip"
+ },
+ {
+  "n": 40,
+  "id": "40_keep-breath",
+  "t": 67.07,
+  "dur": 1.87,
+  "line": "and we keep our breath.",
+  "look": "NIGHT_EMBER",
+  "set": "fireStreet",
+  "camera": "close-up, push-in 7 %"
+ }
+]
