@@ -499,7 +499,7 @@ const ShotFumble = (u: number, t: number, reg: Reg) => {
         <Mic p={[-0.28, 0.79, 0.15]} yaw={0.1} />
         <Mic p={[0.25, 0.79, 0.15]} yaw={-0.1} />
         <pointLight position={[0.75, 1.85, 0.9]} color="#ff4030" intensity={u > 4.0 ? 7 : 0} distance={4} decay={2} />
-        <Stamp text="IMMEDIATELY" p={[-0.12, 1.38, 0.45]} w={0.78} k={(u - 4.04) / 0.18} yaw={0.12} roll={-0.08} />
+        <Stamp text="IMMEDIATELY" p={[0.05, 1.28, 0.45]} w={0.56} k={(u - 4.04) / 0.18} yaw={0.08} roll={-0.08} />
       </>
     ),
     overlay: (

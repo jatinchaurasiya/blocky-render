@@ -2,6 +2,11 @@ name: Render Berlin Wall 1989 (trey-dark-toons 9:16 Short)
 
 on:
   workflow_dispatch:
+    inputs:
+      reuse_run_id:
+        description: Optional run ID to reuse unmodified berlin916-seg-* artifacts and re-render only BerlinPart2 Stamp segments (160-239, 240-319)
+        required: false
+        default: ""
   push:
     branches: [main]
     paths:
@@ -9,6 +14,7 @@ on:
 
 jobs:
   preflight:
+    if: ${{ inputs.reuse_run_id == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -31,6 +37,7 @@ jobs:
 
   frames:
     needs: preflight
+    if: ${{ inputs.reuse_run_id == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -81,15 +88,65 @@ jobs:
           path: trey-dark-toons/out/seg
           retention-days: 3
 
+  patch_part2:
+    if: ${{ inputs.reuse_run_id != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        job:
+          - { comp: "BerlinPart2", start: 160, end: 239, offset: 599 }
+          - { comp: "BerlinPart2", start: 240, end: 319, offset: 599 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Typecheck & Render ${{ matrix.job.comp }} frames ${{ matrix.job.start }}-${{ matrix.job.end }}
+        working-directory: trey-dark-toons
+        run: |
+          npx tsc --noEmit
+          npx remotion render src/index.ts ${{ matrix.job.comp }} out/seg \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 \
+            --frames=${{ matrix.job.start }}-${{ matrix.job.end }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: berlin916-patch-${{ matrix.job.offset }}-${{ matrix.job.comp }}-${{ matrix.job.start }}
+          path: trey-dark-toons/out/seg
+          retention-days: 3
+
   combine:
-    needs: frames
+    needs: [frames, patch_part2]
+    if: ${{ !cancelled() && ((inputs.reuse_run_id == '' && needs.frames.result == 'success') || (inputs.reuse_run_id != '' && needs.patch_part2.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        if: ${{ inputs.reuse_run_id == '' }}
         with:
           pattern: berlin916-seg-*
+          path: allframes
+          merge-multiple: false
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.reuse_run_id != '' }}
+        with:
+          pattern: berlin916-seg-*
+          path: allframes
+          merge-multiple: false
+          run-id: ${{ inputs.reuse_run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.reuse_run_id != '' }}
+        with:
+          pattern: berlin916-patch-*
           path: allframes
           merge-multiple: false
       - name: Install ffmpeg
@@ -99,14 +156,14 @@ jobs:
           rm -rf frames_berlin && mkdir -p frames_berlin out
           python3 - <<'PY'
           import glob, re, shutil
-          files = glob.glob('allframes/**/*.jpeg', recursive=True)
           seen = {}
-          for f in files:
-              m = re.search(r'berlin916-seg-(\d+)-[^/]+/element-(\d+)\.jpeg$', f)
-              if not m:
-                  continue
-              g = int(m.group(1)) + int(m.group(2))
-              if g not in seen:
+          # Load base segments first, then let patch segments overwrite modified frames
+          for pat in (r'berlin916-seg-(\d+)-[^/]+/element-(\d+)\.jpeg$', r'berlin916-patch-(\d+)-[^/]+/element-(\d+)\.jpeg$'):
+              for f in glob.glob('allframes/**/*.jpeg', recursive=True):
+                  m = re.search(pat, f)
+                  if not m:
+                      continue
+                  g = int(m.group(1)) + int(m.group(2))
                   seen[g] = f
           assert len(seen) == 1587, f"expected 1587 frames, got {len(seen)}"
           missing = [i for i in range(1587) if i not in seen]
