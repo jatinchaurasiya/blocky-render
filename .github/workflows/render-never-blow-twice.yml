@@ -2,6 +2,11 @@ name: Render never-blow-twice
 
 on:
   workflow_dispatch:
+    inputs:
+      frames_run_id:
+        description: Optional existing run ID to reuse nbt-frames-* artifacts without re-rendering
+        required: false
+        default: ""
   push:
     branches: [main]
     paths:
@@ -9,6 +14,7 @@ on:
 
 jobs:
   frames:
+    if: ${{ inputs.frames_run_id == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -42,20 +48,30 @@ jobs:
 
   combine:
     needs: frames
+    if: ${{ !cancelled() && (needs.frames.result == 'success' || (needs.frames.result == 'skipped' && inputs.frames_run_id != '')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        if: ${{ inputs.frames_run_id == '' }}
         with:
           pattern: nbt-frames-*
           path: allframes
           merge-multiple: false
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.frames_run_id != '' }}
+        with:
+          pattern: nbt-frames-*
+          path: allframes
+          merge-multiple: false
+          run-id: ${{ inputs.frames_run_id }}
+          github-token: ${{ github.token }}
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Assemble frames and mux audio
         run: |
-          mkdir -p frames
+          rm -rf frames_assembled && mkdir -p frames_assembled out
           python3 - <<'PY'
           import glob, re, shutil
           files = glob.glob('allframes/**/*.jpeg', recursive=True)
@@ -71,10 +87,10 @@ jobs:
           missing = [i for i in range(2068) if i not in seen]
           assert not missing, missing[:10]
           for i in sorted(seen):
-              shutil.copy(seen[i], f'frames/{i:06d}.jpg')
+              shutil.copy(seen[i], f'frames_assembled/{i:06d}.jpg')
           print('frames assembled:', len(seen))
           PY
-          ffmpeg -y -framerate 30 -i frames/%06d.jpg -i public/audio/never-blow-twice.wav \
+          ffmpeg -y -framerate 30 -i frames_assembled/%06d.jpg -i public/audio/never-blow-twice.wav \
             -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k \
             out/never-blow-twice.mp4
           ffprobe -v error -show_entries format=duration,size -of default=nw=1 out/never-blow-twice.mp4
