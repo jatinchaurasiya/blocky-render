@@ -42,6 +42,10 @@ import {
   BUNYAN_PART1_FRAMES, BUNYAN_PART2_FRAMES, BUNYAN_PART3_FRAMES,
   BunyanPart1, BunyanPart2, BunyanPart3,
 } from "./bunyan/BunyanFilm";
+import {
+  ARCHER_PART1_FRAMES, ARCHER_PART2_FRAMES, ARCHER_PART3_FRAMES,
+  ArcherPart1, ArcherPart2, ArcherPart3,
+} from "./archer/ArcherFilm";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
@@ -94,5 +98,8 @@ export const Root: React.FC = () => (
     <Composition id="BunyanPart1" component={BunyanPart1} durationInFrames={BUNYAN_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="BunyanPart2" component={BunyanPart2} durationInFrames={BUNYAN_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="BunyanPart3" component={BunyanPart3} durationInFrames={BUNYAN_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="ArcherPart1" component={ArcherPart1} durationInFrames={ARCHER_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="ArcherPart2" component={ArcherPart2} durationInFrames={ARCHER_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="ArcherPart3" component={ArcherPart3} durationInFrames={ARCHER_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );

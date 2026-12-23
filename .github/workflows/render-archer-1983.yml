@@ -1,0 +1,122 @@
+name: Render 1983 Able Archer War Scare (trey-dark-toons 9:16 Short)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Typecheck & 1-frame 9:16 WebGL preflight
+        working-directory: trey-dark-toons
+        run: |
+          npx tsc --noEmit
+          npx remotion render src/index.ts ArcherPart1 out/preflight \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 --frames=0-0
+
+  frames:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job:
+          - { comp: "ArcherPart1", start: 0, end: 78, offset: 0 }
+          - { comp: "ArcherPart1", start: 79, end: 157, offset: 0 }
+          - { comp: "ArcherPart1", start: 158, end: 235, offset: 0 }
+          - { comp: "ArcherPart1", start: 236, end: 313, offset: 0 }
+          - { comp: "ArcherPart1", start: 314, end: 391, offset: 0 }
+          - { comp: "ArcherPart1", start: 392, end: 470, offset: 0 }
+          - { comp: "ArcherPart2", start: 0, end: 70, offset: 471 }
+          - { comp: "ArcherPart2", start: 71, end: 141, offset: 471 }
+          - { comp: "ArcherPart2", start: 142, end: 212, offset: 471 }
+          - { comp: "ArcherPart2", start: 213, end: 283, offset: 471 }
+          - { comp: "ArcherPart2", start: 284, end: 353, offset: 471 }
+          - { comp: "ArcherPart2", start: 354, end: 423, offset: 471 }
+          - { comp: "ArcherPart2", start: 424, end: 493, offset: 471 }
+          - { comp: "ArcherPart3", start: 0, end: 73, offset: 965 }
+          - { comp: "ArcherPart3", start: 74, end: 147, offset: 965 }
+          - { comp: "ArcherPart3", start: 148, end: 221, offset: 965 }
+          - { comp: "ArcherPart3", start: 222, end: 295, offset: 965 }
+          - { comp: "ArcherPart3", start: 296, end: 369, offset: 965 }
+          - { comp: "ArcherPart3", start: 370, end: 442, offset: 965 }
+          - { comp: "ArcherPart3", start: 443, end: 514, offset: 965 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Render ${{ matrix.job.comp }} frames ${{ matrix.job.start }}-${{ matrix.job.end }}
+        working-directory: trey-dark-toons
+        run: |
+          npx remotion render src/index.ts ${{ matrix.job.comp }} out/seg \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 \
+            --frames=${{ matrix.job.start }}-${{ matrix.job.end }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archer-seg-${{ matrix.job.offset }}-${{ matrix.job.comp }}-${{ matrix.job.start }}
+          path: trey-dark-toons/out/seg
+          retention-days: 3
+
+  combine:
+    needs: frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: archer-seg-*
+          path: allframes
+          merge-multiple: false
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Assemble 1480 frames and mux audio
+        run: |
+          rm -rf frames_archer && mkdir -p frames_archer out
+          python3 - <<'PY'
+          import glob, re, shutil
+          files = glob.glob('allframes/**/*.jpeg', recursive=True)
+          seen = {}
+          for f in files:
+              m = re.search(r'archer-seg-(\d+)-[^/]+/element-(\d+)\.jpeg$', f)
+              if not m:
+                  continue
+              g = int(m.group(1)) + int(m.group(2))
+              if g not in seen:
+                  seen[g] = f
+          assert len(seen) == 1480, f"expected 1480 frames, got {len(seen)}"
+          missing = [i for i in range(1480) if i not in seen]
+          assert not missing, missing[:10]
+          for i in sorted(seen):
+              shutil.copy(seen[i], f'frames_archer/{i:06d}.jpg')
+          print('frames assembled:', len(seen))
+          PY
+          ffmpeg -y -framerate 30 -i frames_archer/%06d.jpg -i trey-dark-toons/public/archer_mix.wav \
+            -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k \
+            out/archer-1983-9x16.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of default=nw=1 out/archer-1983-9x16.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archer-1983-9x16-mp4
+          path: out/archer-1983-9x16.mp4
+          retention-days: 7
