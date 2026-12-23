@@ -1,0 +1,15 @@
+{
+  "id": "jatinchaursia/render-mincemeat-1943",
+  "title": "Render Operation Mincemeat 1943 9x16 Short",
+  "code_file": "render_mincemeat.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
