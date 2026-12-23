@@ -34,6 +34,10 @@ import {
   GOLDSBORO_PART1_FRAMES, GOLDSBORO_PART2_FRAMES, GOLDSBORO_PART3_FRAMES,
   GoldsboroPart1, GoldsboroPart2, GoldsboroPart3,
 } from "./goldsboro/GoldsboroFilm";
+import {
+  CHERNOBYL_PART1_FRAMES, CHERNOBYL_PART2_FRAMES, CHERNOBYL_PART3_FRAMES,
+  ChernobylPart1, ChernobylPart2, ChernobylPart3,
+} from "./chernobyl/ChernobylFilm";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
@@ -80,5 +84,8 @@ export const Root: React.FC = () => (
     <Composition id="GoldsboroPart1" component={GoldsboroPart1} durationInFrames={GOLDSBORO_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="GoldsboroPart2" component={GoldsboroPart2} durationInFrames={GOLDSBORO_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="GoldsboroPart3" component={GoldsboroPart3} durationInFrames={GOLDSBORO_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="ChernobylPart1" component={ChernobylPart1} durationInFrames={CHERNOBYL_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="ChernobylPart2" component={ChernobylPart2} durationInFrames={CHERNOBYL_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="ChernobylPart3" component={ChernobylPart3} durationInFrames={CHERNOBYL_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );
