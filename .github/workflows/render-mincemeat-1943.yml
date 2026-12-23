@@ -1,0 +1,122 @@
+name: Render 1943 Operation Mincemeat (trey-dark-toons 9:16 Short)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Typecheck & 1-frame 9:16 WebGL preflight
+        working-directory: trey-dark-toons
+        run: |
+          npx tsc --noEmit
+          npx remotion render src/index.ts MincemeatPart1 out/preflight \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 --frames=0-0
+
+  frames:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job:
+          - { comp: "MincemeatPart1", start: 0, end: 76, offset: 0 }
+          - { comp: "MincemeatPart1", start: 77, end: 153, offset: 0 }
+          - { comp: "MincemeatPart1", start: 154, end: 230, offset: 0 }
+          - { comp: "MincemeatPart1", start: 231, end: 307, offset: 0 }
+          - { comp: "MincemeatPart1", start: 308, end: 383, offset: 0 }
+          - { comp: "MincemeatPart1", start: 384, end: 459, offset: 0 }
+          - { comp: "MincemeatPart2", start: 0, end: 75, offset: 460 }
+          - { comp: "MincemeatPart2", start: 76, end: 151, offset: 460 }
+          - { comp: "MincemeatPart2", start: 152, end: 227, offset: 460 }
+          - { comp: "MincemeatPart2", start: 228, end: 302, offset: 460 }
+          - { comp: "MincemeatPart2", start: 303, end: 377, offset: 460 }
+          - { comp: "MincemeatPart2", start: 378, end: 452, offset: 460 }
+          - { comp: "MincemeatPart2", start: 453, end: 527, offset: 460 }
+          - { comp: "MincemeatPart3", start: 0, end: 75, offset: 988 }
+          - { comp: "MincemeatPart3", start: 76, end: 151, offset: 988 }
+          - { comp: "MincemeatPart3", start: 152, end: 227, offset: 988 }
+          - { comp: "MincemeatPart3", start: 228, end: 303, offset: 988 }
+          - { comp: "MincemeatPart3", start: 304, end: 379, offset: 988 }
+          - { comp: "MincemeatPart3", start: 380, end: 455, offset: 988 }
+          - { comp: "MincemeatPart3", start: 456, end: 530, offset: 988 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Render ${{ matrix.job.comp }} frames ${{ matrix.job.start }}-${{ matrix.job.end }}
+        working-directory: trey-dark-toons
+        run: |
+          npx remotion render src/index.ts ${{ matrix.job.comp }} out/seg \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 \
+            --frames=${{ matrix.job.start }}-${{ matrix.job.end }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mincemeat-seg-${{ matrix.job.offset }}-${{ matrix.job.comp }}-${{ matrix.job.start }}
+          path: trey-dark-toons/out/seg
+          retention-days: 3
+
+  combine:
+    needs: frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mincemeat-seg-*
+          path: allframes
+          merge-multiple: false
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Assemble 1519 frames and mux audio
+        run: |
+          rm -rf frames_mincemeat && mkdir -p frames_mincemeat out
+          python3 - <<'PY'
+          import glob, re, shutil
+          files = glob.glob('allframes/**/*.jpeg', recursive=True)
+          seen = {}
+          for f in files:
+              m = re.search(r'mincemeat-seg-(\d+)-[^/]+/element-(\d+)\.jpeg$', f)
+              if not m:
+                  continue
+              g = int(m.group(1)) + int(m.group(2))
+              if g not in seen:
+                  seen[g] = f
+          assert len(seen) == 1519, f"expected 1519 frames, got {len(seen)}"
+          missing = [i for i in range(1519) if i not in seen]
+          assert not missing, missing[:10]
+          for i in sorted(seen):
+              shutil.copy(seen[i], f'frames_mincemeat/{i:06d}.jpg')
+          print('frames assembled:', len(seen))
+          PY
+          ffmpeg -y -framerate 30 -i frames_mincemeat/%06d.jpg -i trey-dark-toons/public/mincemeat_mix.wav \
+            -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k \
+            out/mincemeat-1943-9x16.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of default=nw=1 out/mincemeat-1943-9x16.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mincemeat-1943-9x16-mp4
+          path: out/mincemeat-1943-9x16.mp4
+          retention-days: 7
