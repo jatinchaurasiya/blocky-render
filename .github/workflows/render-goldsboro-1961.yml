@@ -1,0 +1,122 @@
+name: Render 1961 Goldsboro B-52 Crash (trey-dark-toons 9:16 Short)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Typecheck & 1-frame 9:16 WebGL preflight
+        working-directory: trey-dark-toons
+        run: |
+          npx tsc --noEmit
+          npx remotion render src/index.ts GoldsboroPart1 out/preflight \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 --frames=0-0
+
+  frames:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job:
+          - { comp: "GoldsboroPart1", start: 0, end: 72, offset: 0 }
+          - { comp: "GoldsboroPart1", start: 73, end: 145, offset: 0 }
+          - { comp: "GoldsboroPart1", start: 146, end: 218, offset: 0 }
+          - { comp: "GoldsboroPart1", start: 219, end: 291, offset: 0 }
+          - { comp: "GoldsboroPart1", start: 292, end: 364, offset: 0 }
+          - { comp: "GoldsboroPart1", start: 365, end: 437, offset: 0 }
+          - { comp: "GoldsboroPart2", start: 0, end: 73, offset: 438 }
+          - { comp: "GoldsboroPart2", start: 74, end: 147, offset: 438 }
+          - { comp: "GoldsboroPart2", start: 148, end: 221, offset: 438 }
+          - { comp: "GoldsboroPart2", start: 222, end: 295, offset: 438 }
+          - { comp: "GoldsboroPart2", start: 296, end: 369, offset: 438 }
+          - { comp: "GoldsboroPart2", start: 370, end: 443, offset: 438 }
+          - { comp: "GoldsboroPart2", start: 444, end: 517, offset: 438 }
+          - { comp: "GoldsboroPart3", start: 0, end: 68, offset: 956 }
+          - { comp: "GoldsboroPart3", start: 69, end: 137, offset: 956 }
+          - { comp: "GoldsboroPart3", start: 138, end: 206, offset: 956 }
+          - { comp: "GoldsboroPart3", start: 207, end: 274, offset: 956 }
+          - { comp: "GoldsboroPart3", start: 275, end: 342, offset: 956 }
+          - { comp: "GoldsboroPart3", start: 343, end: 410, offset: 956 }
+          - { comp: "GoldsboroPart3", start: 411, end: 478, offset: 956 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Render ${{ matrix.job.comp }} frames ${{ matrix.job.start }}-${{ matrix.job.end }}
+        working-directory: trey-dark-toons
+        run: |
+          npx remotion render src/index.ts ${{ matrix.job.comp }} out/seg \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 \
+            --frames=${{ matrix.job.start }}-${{ matrix.job.end }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goldsboro-seg-${{ matrix.job.offset }}-${{ matrix.job.comp }}-${{ matrix.job.start }}
+          path: trey-dark-toons/out/seg
+          retention-days: 3
+
+  combine:
+    needs: frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: goldsboro-seg-*
+          path: allframes
+          merge-multiple: false
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Assemble 1435 frames and mux audio
+        run: |
+          rm -rf frames_goldsboro && mkdir -p frames_goldsboro out
+          python3 - <<'PY'
+          import glob, re, shutil
+          files = glob.glob('allframes/**/*.jpeg', recursive=True)
+          seen = {}
+          for f in files:
+              m = re.search(r'goldsboro-seg-(\d+)-[^/]+/element-(\d+)\.jpeg$', f)
+              if not m:
+                  continue
+              g = int(m.group(1)) + int(m.group(2))
+              if g not in seen:
+                  seen[g] = f
+          assert len(seen) == 1435, f"expected 1435 frames, got {len(seen)}"
+          missing = [i for i in range(1435) if i not in seen]
+          assert not missing, missing[:10]
+          for i in sorted(seen):
+              shutil.copy(seen[i], f'frames_goldsboro/{i:06d}.jpg')
+          print('frames assembled:', len(seen))
+          PY
+          ffmpeg -y -framerate 30 -i frames_goldsboro/%06d.jpg -i trey-dark-toons/public/goldsboro_mix.wav \
+            -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k \
+            out/goldsboro-1961-9x16.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of default=nw=1 out/goldsboro-1961-9x16.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goldsboro-1961-9x16-mp4
+          path: out/goldsboro-1961-9x16.mp4
+          retention-days: 7

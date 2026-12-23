@@ -30,6 +30,10 @@ import {
   NORWAY_PART1_FRAMES, NORWAY_PART2_FRAMES, NORWAY_PART3_FRAMES,
   NorwayPart1, NorwayPart2, NorwayPart3,
 } from "./norway/NorwayFilm";
+import {
+  GOLDSBORO_PART1_FRAMES, GOLDSBORO_PART2_FRAMES, GOLDSBORO_PART3_FRAMES,
+  GoldsboroPart1, GoldsboroPart2, GoldsboroPart3,
+} from "./goldsboro/GoldsboroFilm";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
@@ -73,5 +77,8 @@ export const Root: React.FC = () => (
     <Composition id="NorwayPart1" component={NorwayPart1} durationInFrames={NORWAY_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="NorwayPart2" component={NorwayPart2} durationInFrames={NORWAY_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="NorwayPart3" component={NorwayPart3} durationInFrames={NORWAY_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="GoldsboroPart1" component={GoldsboroPart1} durationInFrames={GOLDSBORO_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="GoldsboroPart2" component={GoldsboroPart2} durationInFrames={GOLDSBORO_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="GoldsboroPart3" component={GoldsboroPart3} durationInFrames={GOLDSBORO_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );
