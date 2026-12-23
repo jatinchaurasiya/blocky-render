@@ -26,6 +26,10 @@ import {
   MINCEMEAT_PART1_FRAMES, MINCEMEAT_PART2_FRAMES, MINCEMEAT_PART3_FRAMES,
   MincemeatPart1, MincemeatPart2, MincemeatPart3,
 } from "./mincemeat/MincemeatFilm";
+import {
+  NORWAY_PART1_FRAMES, NORWAY_PART2_FRAMES, NORWAY_PART3_FRAMES,
+  NorwayPart1, NorwayPart2, NorwayPart3,
+} from "./norway/NorwayFilm";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
@@ -66,5 +70,8 @@ export const Root: React.FC = () => (
     <Composition id="MincemeatPart1" component={MincemeatPart1} durationInFrames={MINCEMEAT_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="MincemeatPart2" component={MincemeatPart2} durationInFrames={MINCEMEAT_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="MincemeatPart3" component={MincemeatPart3} durationInFrames={MINCEMEAT_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="NorwayPart1" component={NorwayPart1} durationInFrames={NORWAY_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="NorwayPart2" component={NorwayPart2} durationInFrames={NORWAY_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="NorwayPart3" component={NorwayPart3} durationInFrames={NORWAY_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );
