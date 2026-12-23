@@ -1,0 +1,122 @@
+name: Render 1962 Vasili Arkhipov (trey-dark-toons 9:16 Short)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Typecheck & 1-frame 9:16 WebGL preflight
+        working-directory: trey-dark-toons
+        run: |
+          npx tsc --noEmit
+          npx remotion render src/index.ts ArkhipovPart1 out/preflight \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 --frames=0-0
+
+  frames:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job:
+          - { comp: "ArkhipovPart1", start: 0, end: 76, offset: 0 }
+          - { comp: "ArkhipovPart1", start: 77, end: 153, offset: 0 }
+          - { comp: "ArkhipovPart1", start: 154, end: 230, offset: 0 }
+          - { comp: "ArkhipovPart1", start: 231, end: 307, offset: 0 }
+          - { comp: "ArkhipovPart1", start: 308, end: 384, offset: 0 }
+          - { comp: "ArkhipovPart1", start: 385, end: 460, offset: 0 }
+          - { comp: "ArkhipovPart1", start: 461, end: 536, offset: 0 }
+          - { comp: "ArkhipovPart2", start: 0, end: 77, offset: 537 }
+          - { comp: "ArkhipovPart2", start: 78, end: 155, offset: 537 }
+          - { comp: "ArkhipovPart2", start: 156, end: 233, offset: 537 }
+          - { comp: "ArkhipovPart2", start: 234, end: 310, offset: 537 }
+          - { comp: "ArkhipovPart2", start: 311, end: 387, offset: 537 }
+          - { comp: "ArkhipovPart2", start: 388, end: 464, offset: 537 }
+          - { comp: "ArkhipovPart2", start: 465, end: 541, offset: 537 }
+          - { comp: "ArkhipovPart3", start: 0, end: 77, offset: 1079 }
+          - { comp: "ArkhipovPart3", start: 78, end: 155, offset: 1079 }
+          - { comp: "ArkhipovPart3", start: 156, end: 233, offset: 1079 }
+          - { comp: "ArkhipovPart3", start: 234, end: 311, offset: 1079 }
+          - { comp: "ArkhipovPart3", start: 312, end: 389, offset: 1079 }
+          - { comp: "ArkhipovPart3", start: 390, end: 467, offset: 1079 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Render ${{ matrix.job.comp }} frames ${{ matrix.job.start }}-${{ matrix.job.end }}
+        working-directory: trey-dark-toons
+        run: |
+          npx remotion render src/index.ts ${{ matrix.job.comp }} out/seg \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 \
+            --frames=${{ matrix.job.start }}-${{ matrix.job.end }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arkhipov-seg-${{ matrix.job.offset }}-${{ matrix.job.comp }}-${{ matrix.job.start }}
+          path: trey-dark-toons/out/seg
+          retention-days: 3
+
+  combine:
+    needs: frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: arkhipov-seg-*
+          path: allframes
+          merge-multiple: false
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Assemble 1547 frames and mux audio
+        run: |
+          rm -rf frames_arkhipov && mkdir -p frames_arkhipov out
+          python3 - <<'PY'
+          import glob, re, shutil
+          files = glob.glob('allframes/**/*.jpeg', recursive=True)
+          seen = {}
+          for f in files:
+              m = re.search(r'arkhipov-seg-(\d+)-[^/]+/element-(\d+)\.jpeg$', f)
+              if not m:
+                  continue
+              g = int(m.group(1)) + int(m.group(2))
+              if g not in seen:
+                  seen[g] = f
+          assert len(seen) == 1547, f"expected 1547 frames, got {len(seen)}"
+          missing = [i for i in range(1547) if i not in seen]
+          assert not missing, missing[:10]
+          for i in sorted(seen):
+              shutil.copy(seen[i], f'frames_arkhipov/{i:06d}.jpg')
+          print('frames assembled:', len(seen))
+          PY
+          ffmpeg -y -framerate 30 -i frames_arkhipov/%06d.jpg -i trey-dark-toons/public/arkhipov_mix.wav \
+            -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k \
+            out/arkhipov-1962-9x16.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of default=nw=1 out/arkhipov-1962-9x16.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arkhipov-1962-9x16-mp4
+          path: out/arkhipov-1962-9x16.mp4
+          retention-days: 7
