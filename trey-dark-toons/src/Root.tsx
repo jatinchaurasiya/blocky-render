@@ -38,6 +38,10 @@ import {
   CHERNOBYL_PART1_FRAMES, CHERNOBYL_PART2_FRAMES, CHERNOBYL_PART3_FRAMES,
   ChernobylPart1, ChernobylPart2, ChernobylPart3,
 } from "./chernobyl/ChernobylFilm";
+import {
+  BUNYAN_PART1_FRAMES, BUNYAN_PART2_FRAMES, BUNYAN_PART3_FRAMES,
+  BunyanPart1, BunyanPart2, BunyanPart3,
+} from "./bunyan/BunyanFilm";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
@@ -87,5 +91,8 @@ export const Root: React.FC = () => (
     <Composition id="ChernobylPart1" component={ChernobylPart1} durationInFrames={CHERNOBYL_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="ChernobylPart2" component={ChernobylPart2} durationInFrames={CHERNOBYL_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="ChernobylPart3" component={ChernobylPart3} durationInFrames={CHERNOBYL_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="BunyanPart1" component={BunyanPart1} durationInFrames={BUNYAN_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="BunyanPart2" component={BunyanPart2} durationInFrames={BUNYAN_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="BunyanPart3" component={BunyanPart3} durationInFrames={BUNYAN_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );
