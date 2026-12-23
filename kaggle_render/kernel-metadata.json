@@ -1,0 +1,15 @@
+{
+  "id": "jatinchaursia/render-arkhipov-1962-9x16-short",
+  "title": "Render Arkhipov 1962 9x16 Short",
+  "code_file": "render_arkhipov.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
