@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 
 PROJ = Path(__file__).resolve().parent
-SFX_LIB = PROJ.parent / "sfx"
+SFX_LIB = PROJ / "sfx"
 SR = 48000
 LEN = 52.10
 N = int(LEN * SR)

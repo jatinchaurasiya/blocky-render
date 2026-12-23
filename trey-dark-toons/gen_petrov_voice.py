@@ -96,7 +96,7 @@ def main():
     if not Path(py).exists():
         py = sys.executable
 
-    subprocess.run([py, str(ROOT / "scripts" / "align.py"), str(fast_wav), str(PROJ / "petrov_script.txt"), str(raw_words)], check=True)
+    subprocess.run([py, str(PROJ / "tools" / "align.py"), str(fast_wav), str(PROJ / "petrov_script.txt"), str(raw_words)], check=True)
     subprocess.run([py, str(PROJ / "tools" / "tighten_pauses.py"), str(fast_wav), str(raw_words), str(tight_wav), "--target", str(PAUSE_TARGET)], check=True)
 
     out_mp3 = PROJ / "public" / "petrov_narration.mp3"
@@ -104,7 +104,7 @@ def main():
         ["ffmpeg", "-y", "-i", str(tight_wav), "-ar", "48000", "-ac", "2", "-b:a", "192k", str(out_mp3)],
         check=True, capture_output=True,
     )
-    subprocess.run([py, str(ROOT / "scripts" / "align.py"), str(out_mp3), str(PROJ / "petrov_script.txt"), str(PROJ / "petrov_words.json")], check=True)
+    subprocess.run([py, str(PROJ / "tools" / "align.py"), str(out_mp3), str(PROJ / "petrov_script.txt"), str(PROJ / "petrov_words.json")], check=True)
     print(f"wrote {out_mp3} + petrov_words.json")
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ Needs Node.js 20+, FFmpeg, Python (`faster-whisper`), and Remotion (render local
 
 ## 1. Script, Engaging Voice Pacing & Alignment
 
-Short-attention viewers drop off during slow intros and dead air. Lock the audio rhythm **before** touching keyframes:
+Short-attention viewers drop off during slow intros and dead air. Lock the audio rhythm **before** touching keyframes:2m
 
 - **Hook in 0–2.5 s:** Open on the sharpest conflict, twist, or visual shock on Frame 0 (e.g. `"One accidental sentence on live TV tore down the Berlin Wall."`). Never open with slow background lectures.
 - **Punchy cadence:** Short clauses (3–7 words each), active verbs, direct quotes, cliffhanger micro-beats (`"No briefing. No warning."`, `"Live on air."`).

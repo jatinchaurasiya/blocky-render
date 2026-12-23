@@ -1,1 +1,0 @@
-trigger render berlin-wall-1989 (2160 frames, 72.00s, 1920x1080)
