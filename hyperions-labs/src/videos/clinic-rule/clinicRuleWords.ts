@@ -1,5 +1,5 @@
 // Auto-generated from hyperions_words.json
-import type { Caption } from "../gulf/Captions";
+import type { Caption } from "../../engine/gulf/Captions";
 
 export const HYPERIONS_SPEECH_END = 49.28;
 export const HYPERIONS_TOTAL_FRAMES = 1520;

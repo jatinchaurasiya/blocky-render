@@ -38,7 +38,7 @@ export const Captions: React.FC<{ captions: Caption[]; baseFrame?: number }> = (
     textAlign: "center",
     whiteSpace: "nowrap",
     top: baseline - ASCENT * size,
-    fontFamily: 'Poppins, "Noto Sans Devanagari", Helvetica, Arial, sans-serif',
+    fontFamily: "Poppins, Helvetica, Arial, sans-serif",
     fontSize: size,
     lineHeight: 1.4,
     fontWeight: 800,

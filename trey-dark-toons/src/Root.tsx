@@ -50,10 +50,6 @@ import {
   SOLAR_PART1_FRAMES, SOLAR_PART2_FRAMES, SOLAR_PART3_FRAMES,
   SolarPart1, SolarPart2, SolarPart3,
 } from "./solar/SolarFilm";
-import {
-  HYPERIONS_PART1_FRAMES, HYPERIONS_PART2_FRAMES, HYPERIONS_PART3_FRAMES,
-  HyperionsPart1, HyperionsPart2, HyperionsPart3,
-} from "./hyperions/HyperionsFilm";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
@@ -112,8 +108,5 @@ export const Root: React.FC = () => (
     <Composition id="SolarPart1" component={SolarPart1} durationInFrames={SOLAR_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="SolarPart2" component={SolarPart2} durationInFrames={SOLAR_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="SolarPart3" component={SolarPart3} durationInFrames={SOLAR_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
-    <Composition id="HyperionsPart1" component={HyperionsPart1} durationInFrames={HYPERIONS_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
-    <Composition id="HyperionsPart2" component={HyperionsPart2} durationInFrames={HYPERIONS_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
-    <Composition id="HyperionsPart3" component={HyperionsPart3} durationInFrames={HYPERIONS_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );

@@ -1,19 +1,31 @@
-// "Maharashtra Clinic Website Rule" — Hyperions Labs Service Test Short (9:16, 1080x1920, 50.67s, 1520 frames).
+// "Maharashtra Clinic Website Rule" — Hyperions Labs Service Short (9:16, 1080x1920, 50.67s, 1520 frames).
 //   Part 1 (0.00 - 18.60 s): Hook (Competitors Online) -> Maharashtra Rule (MANDATORY Stamp) -> मराठी/हिंदी/English Rate Screen
 //   Part 2 (18.60 - 33.73 s): ₹50,000 Fine Alert -> Patient Checks Google -> No Website / Scrolls & Books Next Clinic
 //   Part 3 (33.73 - 50.67 s): Clean Fast Compliant Solution -> Upgrade FOMO Two-Shot -> Hyperions Labs Branded Outro
 import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
-import { Captions } from "../gulf/Captions";
-import { Cutout, Redraw, hashKey, useLiveSprites } from "../gulf/Cutout";
-import { Bars, DeskLamp, NOIR, Shafts, WAR } from "../gulf/Dark";
-import { Desk, Phone } from "../gulf/props";
-import { charLive } from "../gulf/rig2d.gen";
-import { useFonts } from "../inkbeat/core/frame";
-import { M, boxG, canvasTex } from "../inkbeat/core/kit";
-import { View } from "../inkbeat/core/View";
-import type { Cam } from "../inkbeat/core/View";
-import type { V3 } from "../inkbeat/types";
+import { Captions } from "../../engine/gulf/Captions";
+import { Cutout, Redraw, useLiveSprites } from "../../engine/gulf/Cutout";
+import { Bars, DeskLamp, NOIR, Shafts, WAR } from "../../engine/gulf/Dark";
+import { Desk, Phone } from "../../engine/gulf/props";
+import { useFonts } from "../../engine/inkbeat/core/frame";
+import { M, boxG } from "../../engine/inkbeat/core/kit";
+import { View } from "../../engine/inkbeat/core/View";
+import type { V3 } from "../../engine/inkbeat/types";
+import {
+  BrandPill,
+  FPS,
+  H,
+  HypStamp,
+  LowerThird,
+  Slug,
+  W,
+  camAt,
+  cl,
+  handheld,
+  perform,
+} from "../../shared/HyperionsKit";
+import type { Key, Reg } from "../../shared/HyperionsKit";
 import {
   ClinicBoard,
   GooglePhone,
@@ -22,254 +34,16 @@ import {
   PenaltyInvoice,
   RateScreen,
   SirenLamp,
-} from "./HyperionsProps";
-import { HYPERIONS_CAPTIONS, HYPERIONS_TOTAL_FRAMES } from "./hyperionsWords";
+} from "../../shared/HyperionsProps";
+import { HYPERIONS_CAPTIONS, HYPERIONS_TOTAL_FRAMES } from "./clinicRuleWords";
 
-export const FPS = 30;
-const W = 1080, H = 1920;
-const FONT = 'Poppins, "Noto Sans Devanagari", Helvetica, Arial, sans-serif';
-const TYPE = '"Courier New", Courier, monospace';
-
-// ------------------------------------------------------------------ math & camera
-const cl = (x: number) => Math.max(0, Math.min(1, x));
-const ease = (x: number) => {
-  const t = cl(x);
-  return t * t * (3 - 2 * t);
-};
-const back = (x: number) => {
-  const t = cl(x), c = 2.2;
-  return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
-};
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-const mixV = (a: V3, b: V3, k: number): V3 => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
-
-type Key = { t: number; pos: V3; look: V3; fov: number; roll?: number };
-const camAt = (setups: Key[][], u: number): Cam => {
-  let s = setups[0];
-  for (const x of setups) if (u >= x[0].t) s = x;
-  let i = 0;
-  while (i < s.length - 2 && u >= s[i + 1].t) i++;
-  const a = s[i], b = s[Math.min(i + 1, s.length - 1)];
-  const k = b.t > a.t ? ease((u - a.t) / (b.t - a.t)) : 0;
-  return {
-    pos: mixV(a.pos, b.pos, k),
-    look: mixV(a.look, b.look, k),
-    fov: mix(a.fov, b.fov, k),
-    roll: mix(a.roll ?? 0, b.roll ?? 0, k),
-  };
-};
-
-const handheld = (c: Cam, t: number, amp: number, hits: [number, number][] = [], u = 0): Cam => {
-  const d = Math.hypot(c.pos[0] - c.look[0], c.pos[1] - c.look[1], c.pos[2] - c.look[2]);
-  const n = (a: number, b: number, p: number) => Math.sin(t * a + p) * 0.6 + Math.sin(t * b + p * 1.7) * 0.4;
-  let sx = 0, sy = 0;
-  for (const [at, mag] of hits) {
-    const dt = u - at;
-    if (dt >= 0 && dt < 0.42) {
-      const e = Math.exp(-11 * dt) * mag;
-      sx += e * Math.sin(dt * 62);
-      sy += e * Math.cos(dt * 51);
-    }
-  }
-  return {
-    ...c,
-    pos: [c.pos[0] + n(1.3, 2.5, 0) * amp * d, c.pos[1] + n(1.0, 2.9, 2) * amp * d * 0.7, c.pos[2] + n(1.4, 2.0, 4) * amp * d * 0.5],
-    look: [c.look[0] + n(1.5, 3.1, 1) * amp * d * 1.3 + sx * d, c.look[1] + n(1.3, 3.2, 3) * amp * d * 1.0 + sy * d, c.look[2]],
-    roll: (c.roll ?? 0) + n(0.8, 1.8, 5) * amp * 24 + sx * 38,
-  };
-};
-
-// ------------------------------------------------------------------ unicode-safe rubber stamp (supports ₹ + Devanagari)
-const hypStampTex = (text: string, color: string) =>
-  canvasTex(`hyp_stamp_${text}_${color}`, 1024, 300, (g, w, h) => {
-    g.fillStyle = "#fbf6ea";
-    g.fillRect(0, 0, w, h);
-    g.strokeStyle = color;
-    g.fillStyle = color;
-    g.lineWidth = 24;
-    g.strokeRect(20, 20, w - 40, h - 40);
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    let fs = 152;
-    g.font = `800 ${fs}px ${FONT}`;
-    while (g.measureText(text).width > w * 0.84 && fs > 32) {
-      fs -= 6;
-      g.font = `800 ${fs}px ${FONT}`;
-    }
-    g.fillText(text, w / 2, h / 2 + 6);
-  });
-
-const HypStamp: React.FC<{
-  text: string;
-  p: V3;
-  w: number;
-  k: number;
-  color?: string;
-  roll?: number;
-}> = ({ text, p, w, k, color = "#c8232c", roll = -0.08 }) =>
-  k <= 0 ? null : (
-    <group position={p} rotation={[0, 0, roll]} scale={0.001 + back(k)}>
-      <mesh castShadow>
-        <boxGeometry args={[w, w * 0.293, 0.035]} />
-        <meshToonMaterial color="#fbf6ea" />
-      </mesh>
-      <mesh position={[0, 0, 0.022]} userData={{ outline: false }}>
-        <planeGeometry args={[w, w * 0.293]} />
-        <meshBasicMaterial map={hypStampTex(text, color)} toneMapped={false} />
-      </mesh>
-    </group>
-  );
-
-// ------------------------------------------------------------------ acting
-type Beat = {
-  t: number;
-  pose: string;
-  expr: string;
-  dur?: number;
-  yaw?: number;
-  pitch?: number;
-  lean?: number;
-  talk?: boolean;
-  wag?: number;
-  hop?: number;
-  nod?: boolean;
-  stomp?: number;
-  head?: number;
-};
-type Reg = Record<string, string>;
-const ANT = 0.2;
-
-const perform = (reg: Reg, who: string, beats: Beat[], u: number, t: number, seed: number, hits: number[] = []) => {
-  let i = 0;
-  while (i < beats.length - 1 && u >= beats[i + 1].t) i++;
-  const cur = beats[i], prev = beats[Math.max(0, i - 1)];
-  const moving = i > 0;
-  const tau = Math.max(0, u - cur.t);
-  const x = moving ? tau / (cur.dur ?? 0.6) : 9;
-  const xl = moving ? Math.max(0, tau - 0.08) / (cur.dur ?? 0.6) : 9;
-  const spring = (q: number) => {
-    const w = Math.max(0, (q - ANT) / (1 - ANT));
-    return q < ANT ? -0.07 * Math.sin((Math.PI * q) / ANT) : 1 - Math.exp(-4.2 * w) * Math.cos(5.4 * w);
-  };
-  let flinch = 0;
-  for (const h of hits) {
-    const dt = u - h - seed * 0.012;
-    if (dt >= 0 && dt < 0.65) flinch += Math.exp(-7 * dt) * Math.cos(15 * dt);
-  }
-  const st = cur.stomp ? ease((tau - 0.35) / 0.25) * cur.stomp : 0;
-  const stPh = (tau * 2.1 + seed * 0.3) % 1;
-  const stUp = st * Math.max(0, Math.sin(Math.PI * Math.min(1, stPh / 0.55)));
-  const stLand = st * (stPh > 0.55 ? Math.exp(-9 * (stPh - 0.55)) : 0);
-  const y = Math.max(0, (x - ANT) / (1 - ANT));
-  const k = spring(x);
-  const ring = Math.exp(-4 * y);
-  const ke = cl(x / 0.45);
-  const kk = ease(x / 0.7);
-  const period = 2.4 + seed * 0.37, ph = (t + seed * 1.3) % period;
-  const nat = ph < 0.15 ? Math.abs(ph - 0.075) / 0.075 : 1;
-  const chg = moving && prev.expr !== cur.expr && x < 0.5 ? cl(Math.abs(x - 0.25) / 0.2) : 1;
-  const syl = cur.talk ? Math.abs(Math.sin(tau * 10.5 + seed * 2)) * (0.55 + 0.45 * Math.sin(tau * 3.4 + seed)) : 0;
-  const shout = syl > 0.28;
-  const wagK = cur.wag ? ease((tau - 0.25) / 0.25) * cur.wag : 0;
-  const wag = wagK * Math.sin(tau * Math.PI * 2 * 1.9);
-  const up = (pose: string) => (pose === "point" || pose === "cheer" || pose === "hold" ? 1 : 0);
-  const sway = [
-    2.5 * Math.sin(t * 1.8 + seed) + (cur.pose === "cheer" ? -wag : 0),
-    2 * Math.sin(t * 2.2 + seed * 2) + Math.abs(wag) * 0.35 * (cur.pose === "cheer" ? 1 : 0),
-    2.5 * Math.sin(t * 1.6 + seed * 3) + wag * up(cur.pose),
-    2 * Math.sin(t * 2.0 + seed * 4) + Math.abs(wag) * 0.35 * up(cur.pose),
-  ];
-  const nod = cur.nod ? Math.max(0, Math.sin((tau - 0.35) * Math.PI * 2 * 1.5)) * cl(1.8 - tau) * cl((tau - 0.35) * 4) : 0;
-  const hopK = cur.hop ? cur.hop * Math.abs(Math.sin(Math.max(0, tau - 0.1) * Math.PI * 2.6)) * Math.exp(-1.1 * tau) * cl((tau - 0.1) * 20) : 0;
-  const svg = charLive(CAST[who], {
-    a: { pose: prev.pose, expr: prev.expr },
-    b: moving ? { pose: cur.pose, expr: cur.expr } : undefined,
-    k,
-    kL: spring(xl),
-    ke,
-    blink: Math.min(nat, chg),
-    mouth: shout ? "shout" : undefined,
-    mouthOpen: shout ? 0.35 + 0.65 * syl : cur.expr === "happy" ? 0.8 + 0.2 * Math.sin(tau * 9) : 1,
-    yaw: mix(prev.yaw ?? 0, cur.yaw ?? 0, moving ? kk : 1) + 0.04 * Math.sin(t * 0.9 + seed),
-    pitch: mix(prev.pitch ?? 0, cur.pitch ?? 0, moving ? kk : 1) + nod * 0.9 + (x < ANT ? 0.5 * Math.sin((Math.PI * x) / ANT) : 0),
-    tilt: 1.6 * Math.sin(t * 0.95 + seed * 2) + mix(prev.head ?? 0, cur.head ?? 0, moving ? kk : 1) + (moving ? -5 * ring * Math.sin(6 * y) : 0) + wag * 0.12 + syl * 2 * Math.sin(tau * 5) + flinch * 4,
-    dy: (x < ANT ? 9 * Math.sin((Math.PI * x) / ANT) : moving ? -7 * ring * Math.sin(6 * y) : 0) + nod * 10 - syl * 3 + flinch * 12 + stLand * 60,
-    sway,
-  });
-  const key = hashKey(who, svg);
-  reg[key] = svg;
-  return {
-    sprite: key,
-    squash: 1 + 0.012 * Math.sin(t * 2.2 + seed) + (x < ANT ? -0.07 * Math.sin((Math.PI * x) / ANT) : moving ? 0.07 * ring * Math.sin(7 * y) : 0) + syl * 0.012 - flinch * 0.09 - stLand * 0.9,
-    tilt: mix(prev.lean ?? 0, cur.lean ?? 0, moving ? cl(k) : 1) + (moving ? 0.03 * ring * Math.sin(6 * y) : 0),
-    hop: hopK + stUp,
-  };
-};
-
-// ------------------------------------------------------------------ 9:16 documentary overlays
-const LowerThird: React.FC<{
-  title: string;
-  slug: string;
-  u: number;
-  at: number;
-  out: number;
-  accent?: string;
-}> = ({ title, slug, u, at, out, accent = "#45f298" }) => {
-  const a = u - at;
-  if (a < 0 || u > out + 0.25) return null;
-  const fade = 1 - ease((u - out) / 0.25);
-  const typed = slug.slice(0, Math.floor(cl((a - 0.25) / 0.6) * slug.length));
-  const cursor = a > 0.25 && Math.floor(a * 4) % 2 === 0 && typed.length < slug.length;
-  return (
-    <div style={{ position: "absolute", left: 44, right: 44, bottom: 355, opacity: fade, textShadow: "0 3px 16px rgba(0,0,0,.95)", pointerEvents: "none" }}>
-      <div style={{ height: 4, width: 540 * ease(a / 0.3), background: accent, marginBottom: 12 }} />
-      <div style={{ font: `800 38px ${FONT}`, letterSpacing: "0.06em", color: "#f8fafc", textTransform: "uppercase", opacity: ease((a - 0.08) / 0.28), transform: `translateY(${(1 - ease((a - 0.08) / 0.28)) * 12}px)` }}>{title}</div>
-      <div style={{ font: `700 24px ${TYPE}`, letterSpacing: "0.08em", color: accent, marginTop: 8, height: 28 }}>
-        {typed}
-        {cursor ? "\u2588" : ""}
-      </div>
-    </div>
-  );
-};
-
-const Slug: React.FC<{ text: string; color?: string }> = ({ text, color = "rgba(243,236,220,.82)" }) => (
-  <div style={{ position: "absolute", right: 44, top: 64, font: `700 22px ${TYPE}`, letterSpacing: "0.12em", color, textShadow: "0 2px 10px rgba(0,0,0,.92)" }}>{text}</div>
-);
-
-const BrandPill: React.FC = () => (
-  <div
-    style={{
-      position: "absolute",
-      left: 44,
-      top: 56,
-      padding: "6px 16px",
-      borderRadius: 999,
-      background: "rgba(7,19,30,0.78)",
-      border: "2px solid #45f298",
-      font: `800 18px ${FONT}`,
-      letterSpacing: "0.12em",
-      color: "#45f298",
-      pointerEvents: "none",
-    }}
-  >
-    HYPERIONS LABS
-  </div>
-);
-
-// ------------------------------------------------------------------ cast
-const CAST: Record<string, Record<string, unknown>> = {
-  doctor: { hair: "side", hairColor: "#26201e", glasses: true, facial: "moustache", outfit: { type: "suit", color: "#e8eef5", accent: "#0e9f6e", pants: "#2b3948" } },
-  inspector: { hair: "sides", hairColor: "#787a82", glasses: true, outfit: { type: "suit", color: "#2d3545", accent: "#c8232c", db: true } },
-  patient: { hair: "short", hairColor: "#2a201b", outfit: { type: "hoodie", color: "#35557a", accent: "#93c5fd" } },
-  builder: { hair: "curly", hairColor: "#1f1b1a", outfit: { type: "hoodie", color: "#0c352e", accent: "#45f298" } },
-};
+const NARRATION = "videos/clinic-rule/narration.mp3";
 
 // =====================================================================================================
 // PART 1 (0.00 - 18.60 s): Hook -> Maharashtra Rule (MANDATORY) -> मराठी / हिंदी / English Rates
 // =====================================================================================================
-const CUTS1 = [0, 4.83, 13.27, 18.60];
+const CUTS1 = [0, 4.83, 13.27, 18.6];
 
-// A (0.00 - 4.83 s): "जब तक आप सोच ही रहे हैं, आपके आसपास के clinics already online जा चुके हैं।"
 const HOOK_CAM: Key[][] = [
   [
     { t: 0, pos: [-0.35, 1.24, 4.45], look: [0.06, 1.32, -0.45], fov: 49, roll: 2 },
@@ -330,7 +104,6 @@ const ShotHook = (u: number, t: number, reg: Reg) => {
   };
 };
 
-// B (4.83 - 13.27 s): "महाराष्ट्र के नए rule के according, हर private hospital, clinic और diagnostic lab को अपनी official website पर treatment rates show करना mandatory है।"
 const RULE_CAM: Key[][] = [
   [
     { t: 0, pos: [-0.82, 1.18, 4.85], look: [0, 1.28, -0.45], fov: 49, roll: -2 },
@@ -342,7 +115,7 @@ const RULE_CAM: Key[][] = [
   ],
 ];
 const ShotRule = (u: number, t: number, reg: Reg) => {
-  const stampAt = 7.8; // global 12.63s (f: 379 "MANDATORY")
+  const stampAt = 7.8;
   const cam = handheld(camAt(RULE_CAM, u), t, 0.007, [[stampAt, 0.02]], u);
   const D1 = perform(
     reg,
@@ -405,7 +178,6 @@ const ShotRule = (u: number, t: number, reg: Reg) => {
   };
 };
 
-// C (13.27 - 18.60 s): "वह भी मराठी, हिंदी और English, तीनों languages में। कोई hidden charges नहीं।"
 const LANG_CAM: Key[][] = [
   [
     { t: 0, pos: [-0.2, 1.38, 4.25], look: [0, 1.48, -0.1], fov: 47, roll: 0.8 },
@@ -413,9 +185,8 @@ const LANG_CAM: Key[][] = [
   ],
 ];
 const ShotLanguages = (u: number, t: number) => {
-  // Exact word onset offsets from 13.27s: मराठी ~0.66s (f:418), हिंदी ~1.36s (f:439), English ~1.96s (f:457)
   const lang: "mr" | "hi" | "en" = u < 1.36 ? "mr" : u < 1.96 ? "hi" : "en";
-  const hiddenAt = 4.1; // global 17.37s (f:521 "HIDDEN CHARGES")
+  const hiddenAt = 4.1;
   const cam = handheld(camAt(LANG_CAM, u), t, 0.005, [[0.66, 0.01], [1.36, 0.01], [1.96, 0.01], [hiddenAt, 0.014]], u);
   return {
     cam,
@@ -454,9 +225,8 @@ const ShotLanguages = (u: number, t: number) => {
 // =====================================================================================================
 // PART 2 (18.60 - 33.73 s): ₹50,000 Fine Alert -> Patient Google Check -> Scroll & Book Next Clinic
 // =====================================================================================================
-const CUTS2 = [18.60, 23.10, 28.07, 33.73];
+const CUTS2 = [18.6, 23.1, 28.07, 33.73];
 
-// D (18.60 - 23.10 s): "और अगर displayed rate से ज्यादा charge किया, तो सीधा ₹50,000 तक का fine।"
 const FINE_CAM: Key[][] = [
   [
     { t: 0, pos: [-0.42, 1.24, 4.75], look: [0, 1.4, -0.35], fov: 49, roll: 2 },
@@ -464,7 +234,7 @@ const FINE_CAM: Key[][] = [
   ],
 ];
 const ShotFine = (u: number, t: number, reg: Reg) => {
-  const fineAt = 3.0; // global 21.60s (f:648 "₹50,000")
+  const fineAt = 3.0;
   const cam = handheld(camAt(FINE_CAM, u), t, 0.009, [[fineAt, 0.024]], u);
   const flash = 0.5 + 0.5 * Math.sin(u * 14);
   const D1 = perform(
@@ -517,7 +287,6 @@ const ShotFine = (u: number, t: number, reg: Reg) => {
   };
 };
 
-// E (23.10 - 28.07 s): "पर इससे भी बड़ा नुकसान कुछ और है। आजकल patients call करने से पहले Google check करते हैं।"
 const GOOGLE_CAM: Key[][] = [
   [
     { t: 0, pos: [-0.72, 1.24, 5.25], look: [0.06, 1.38, -0.45], fov: 50, roll: -1.5 },
@@ -570,7 +339,6 @@ const ShotGoogleCheck = (u: number, t: number, reg: Reg) => {
   };
 };
 
-// F (28.07 - 33.73 s): "Website नहीं है, prices clear नहीं हैं, तो वो simply scroll करते हैं और next clinic book कर लेते हैं।"
 const SCROLL_CAM: Key[][] = [
   [
     { t: 0, pos: [-0.22, 1.4, 4.65], look: [0, 1.54, -0.2], fov: 49, roll: 0.8 },
@@ -582,7 +350,6 @@ const SCROLL_CAM: Key[][] = [
   ],
 ];
 const ShotScrollBook = (u: number, t: number) => {
-  // global 31.27s (f:938 "SCROLL") => u = 3.20s
   const booked = u >= 3.2;
   const cam = handheld(camAt(SCROLL_CAM, u), t, 0.006, [[3.2, 0.016], [4.7, 0.012]], u);
   return {
@@ -627,9 +394,8 @@ const ShotScrollBook = (u: number, t: number) => {
 // =====================================================================================================
 // PART 3 (33.73 - 50.67 s): Clean Fast Solution -> Upgrade FOMO -> Hyperions Labs Outro
 // =====================================================================================================
-const CUTS3 = [33.73, 41.90, 45.13, 50.67];
+const CUTS3 = [33.73, 41.9, 45.13, 50.67];
 
-// G (33.73 - 41.90 s): "आपको कुछ complicated नहीं चाहिए। बस एक clean, fast और compliant website, जिसमें तीनों languages में rates हों और easy mobile booking हो।"
 const SOL_CAM: Key[][] = [
   [
     { t: 0, pos: [-0.68, 1.24, 5.25], look: [0.04, 1.4, -0.35], fov: 50, roll: -1.5 },
@@ -689,7 +455,6 @@ const ShotSolution = (u: number, t: number, reg: Reg) => {
   };
 };
 
-// H (41.90 - 45.13 s): "बाकी सब upgrade कर रहे हैं। आप पीछे मत रहिए।"
 const UPGRADE_CAM: Key[][] = [
   [
     { t: 0, pos: [-0.45, 1.18, 4.65], look: [0, 1.32, -0.45], fov: 49, roll: -2 },
@@ -751,7 +516,6 @@ const ShotUpgrade = (u: number, t: number, reg: Reg) => {
   };
 };
 
-// I (45.13 - 50.67 s): "अगर आप अपनी website बनवाना चाहते हैं, तो आज ही Hyperions Labs को contact करें।"
 const OUTRO_CAM: Key[][] = [
   [
     { t: 0, pos: [-0.24, 1.38, 5.45], look: [0.02, 1.56, -0.45], fov: 50, roll: -0.6 },
@@ -796,8 +560,8 @@ const ShotOutro = (u: number, t: number, reg: Reg) => {
 // =====================================================================================================
 // Composition wrappers (3 9:16 parts covering all 1520 frames = 50.67 s)
 // =====================================================================================================
-export const HYPERIONS_PART1_FRAMES = Math.round(CUTS1[3] * FPS); // 558 frames (0..557)
-export const HyperionsPart1: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
+export const CLINIC_RULE_PART1_FRAMES = Math.round(CUTS1[3] * FPS); // 558
+export const ClinicRulePart1: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   const fonts = useFonts();
   const f = useCurrentFrame();
   const s = f / FPS;
@@ -820,17 +584,17 @@ export const HyperionsPart1: React.FC<{ audio?: boolean }> = ({ audio = true }) 
       {sh.overlay}
       <Bars />
       <Captions captions={HYPERIONS_CAPTIONS} baseFrame={0} />
-      {audio ? <Audio src={staticFile("hyperions_narration.mp3")} /> : null}
+      {audio ? <Audio src={staticFile(NARRATION)} /> : null}
     </AbsoluteFill>
   );
 };
 
-export const HYPERIONS_PART2_START = HYPERIONS_PART1_FRAMES; // 558
-export const HYPERIONS_PART2_FRAMES = Math.round(CUTS2[3] * FPS) - HYPERIONS_PART2_START; // 454 frames (558..1011)
-export const HyperionsPart2: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
+export const CLINIC_RULE_PART2_START = CLINIC_RULE_PART1_FRAMES; // 558
+export const CLINIC_RULE_PART2_FRAMES = Math.round(CUTS2[3] * FPS) - CLINIC_RULE_PART2_START; // 454
+export const ClinicRulePart2: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   const fonts = useFonts();
   const f = useCurrentFrame();
-  const s = (HYPERIONS_PART2_START + f) / FPS;
+  const s = (CLINIC_RULE_PART2_START + f) / FPS;
   const i = s < CUTS2[1] ? 0 : s < CUTS2[2] ? 1 : 2;
   const u = s - CUTS2[i];
   const t = 1.2 + s;
@@ -849,18 +613,18 @@ export const HyperionsPart2: React.FC<{ audio?: boolean }> = ({ audio = true }) 
       </View>
       {sh.overlay}
       <Bars />
-      <Captions captions={HYPERIONS_CAPTIONS} baseFrame={HYPERIONS_PART2_START} />
-      {audio ? <Audio src={staticFile("hyperions_narration.mp3")} startFrom={HYPERIONS_PART2_START} /> : null}
+      <Captions captions={HYPERIONS_CAPTIONS} baseFrame={CLINIC_RULE_PART2_START} />
+      {audio ? <Audio src={staticFile(NARRATION)} startFrom={CLINIC_RULE_PART2_START} /> : null}
     </AbsoluteFill>
   );
 };
 
-export const HYPERIONS_PART3_START = HYPERIONS_PART2_START + HYPERIONS_PART2_FRAMES; // 1012
-export const HYPERIONS_PART3_FRAMES = HYPERIONS_TOTAL_FRAMES - HYPERIONS_PART3_START; // 508 frames (1012..1519)
-export const HyperionsPart3: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
+export const CLINIC_RULE_PART3_START = CLINIC_RULE_PART2_START + CLINIC_RULE_PART2_FRAMES; // 1012
+export const CLINIC_RULE_PART3_FRAMES = HYPERIONS_TOTAL_FRAMES - CLINIC_RULE_PART3_START; // 508
+export const ClinicRulePart3: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   const fonts = useFonts();
   const f = useCurrentFrame();
-  const s = (HYPERIONS_PART3_START + f) / FPS;
+  const s = (CLINIC_RULE_PART3_START + f) / FPS;
   const i = s < CUTS3[1] ? 0 : s < CUTS3[2] ? 1 : 2;
   const u = s - CUTS3[i];
   const t = 1.2 + s;
@@ -879,8 +643,8 @@ export const HyperionsPart3: React.FC<{ audio?: boolean }> = ({ audio = true }) 
       </View>
       {sh.overlay}
       <Bars />
-      <Captions captions={HYPERIONS_CAPTIONS} baseFrame={HYPERIONS_PART3_START} />
-      {audio ? <Audio src={staticFile("hyperions_narration.mp3")} startFrom={HYPERIONS_PART3_START} /> : null}
+      <Captions captions={HYPERIONS_CAPTIONS} baseFrame={CLINIC_RULE_PART3_START} />
+      {audio ? <Audio src={staticFile(NARRATION)} startFrom={CLINIC_RULE_PART3_START} /> : null}
     </AbsoluteFill>
   );
 };

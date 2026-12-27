@@ -1,8 +1,8 @@
 // Bespoke 3D props for the Hyperions Labs Maharashtra Clinic Compliance Short.
 // Crisp unlit display canvases (Poppins + Noto Sans Devanagari) inside lit toon 3D frames.
 import React from "react";
-import { M, boxG, canvasTex, coreMat, cylG, sphG } from "../inkbeat/core/kit";
-import type { V3 } from "../inkbeat/types";
+import { M, boxG, canvasTex, coreMat, cylG, sphG } from "../engine/inkbeat/core/kit";
+import type { V3 } from "../engine/inkbeat/types";
 
 const FONT = 'Poppins, "Noto Sans Devanagari", sans-serif';
 const MONO = '"Courier New", Courier, monospace';

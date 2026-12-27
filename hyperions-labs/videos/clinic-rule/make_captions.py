@@ -1,15 +1,12 @@
-"""Build src/hyperions/hyperionsWords.ts from hyperions_words.json.
-Preserves Devanagari script cleanly and marks high-impact words hot (#ffd84d).
-"""
+"""Build src/videos/clinic-rule/clinicRuleWords.ts from videos/clinic-rule/words.json."""
 import json
-import re
 from pathlib import Path
 
-PROJ = Path(__file__).resolve().parent
-data = json.loads((PROJ / "hyperions_words.json").read_text(encoding="utf-8"))
+VIDEO_DIR = Path(__file__).resolve().parent
+HL_DIR = VIDEO_DIR.parents[1]
+data = json.loads((VIDEO_DIR / "words.json").read_text(encoding="utf-8"))
 FPS = 30
 
-# Words to highlight in gold (#ffd84d)
 HOT_LATIN = {
     "ONLINE", "MANDATORY", "ENGLISH", "HIDDEN", "CHARGES",
     "FINE", "GOOGLE", "SCROLL", "NEXT", "CLEAN", "FAST",
@@ -27,7 +24,6 @@ PROPER = {
 }
 
 def fmt(raw: str):
-    # Trim trailing/leading punctuation (including Devanagari danda ।) while keeping ₹ and commas in ₹50,000
     s = raw.strip("।.,!?;:\"“”‘’()[]")
     if not s:
         return "", False
@@ -36,8 +32,7 @@ def fmt(raw: str):
     low = s.lower()
     if low in PROPER:
         out = PROPER[low]
-        hot = out.upper() in HOT_LATIN
-        return out, hot
+        return out, out.upper() in HOT_LATIN
     if s in HOT_DEVA:
         return s, True
     if s.isascii() and s.upper() in HOT_LATIN:
@@ -57,8 +52,8 @@ speech_end = float(data["speech_end"])
 total_frames = round((speech_end + 1.4) * FPS)
 
 lines = [
-    "// Auto-generated from hyperions_words.json",
-    'import type { Caption } from "../gulf/Captions";',
+    "// Auto-generated from videos/clinic-rule/words.json",
+    'import type { Caption } from "../../engine/gulf/Captions";',
     "",
     f"export const HYPERIONS_SPEECH_END = {speech_end};",
     f"export const HYPERIONS_TOTAL_FRAMES = {total_frames};",
@@ -69,7 +64,7 @@ for e in entries:
     lines.append(f'  {{ w: {json.dumps(e["w"], ensure_ascii=False)}, f: {e["f"]}{hot_s} }},')
 lines.append("];\n")
 
-out = PROJ / "src" / "hyperions" / "hyperionsWords.ts"
+out = HL_DIR / "src" / "videos" / "clinic-rule" / "clinicRuleWords.ts"
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text("\n".join(lines), encoding="utf-8")
 print(f"wrote {len(entries)} captions, total={total_frames} frames ({total_frames / FPS:.2f}s) -> {out}")
