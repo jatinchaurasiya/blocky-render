@@ -1,6 +1,7 @@
 // Shared visual kit for ALL Hyperions Labs 9:16 Shorts.
 // Keeps the exact same look, lighting, fonts, stamps, and acting grammar across every story/script.
 import React from "react";
+import { Img, staticFile } from "remotion";
 import { charLive } from "../engine/gulf/rig2d.gen";
 import { hashKey } from "../engine/gulf/Cutout";
 import { canvasTex } from "../engine/inkbeat/core/kit";
@@ -227,22 +228,40 @@ export const Slug: React.FC<{ text: string; color?: string }> = ({ text, color =
   <div style={{ position: "absolute", right: 44, top: 64, font: `700 22px ${TYPE}`, letterSpacing: "0.12em", color, textShadow: "0 2px 10px rgba(0,0,0,.92)" }}>{text}</div>
 );
 
-export const BrandPill: React.FC<{ label?: string }> = ({ label = "HYPERIONS LABS" }) => (
+export const BRAND = {
+  name: "Hyperion Labs",
+  handle: "@HyperionLabs",
+  tagline: "Build. Automate. Scale.",
+  violet: "#8B5CF6",
+  indigo: "#4F46E5",
+  blue: "#3B82F6",
+  obsidian: "#07070E",
+};
+
+export const BrandPill: React.FC<{ label?: string }> = ({ label = "HYPERION LABS" }) => (
   <div
     style={{
       position: "absolute",
       left: 44,
-      top: 56,
-      padding: "6px 16px",
+      top: 52,
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      padding: "7px 18px 7px 11px",
       borderRadius: 999,
-      background: "rgba(7,19,30,0.78)",
-      border: "2px solid #45f298",
+      background: "rgba(7,7,14,0.86)",
+      border: "2px solid #8B5CF6",
+      boxShadow: "0 4px 18px rgba(124,58,237,0.35)",
       font: `800 18px ${FONT}`,
-      letterSpacing: "0.12em",
-      color: "#45f298",
+      letterSpacing: "0.1em",
+      color: "#FFFFFF",
       pointerEvents: "none",
     }}
   >
-    {label}
+    <Img
+      src={staticFile("brand/hyperion-mark-h.png")}
+      style={{ width: 26, height: 26, objectFit: "contain", display: "block" }}
+    />
+    <span>{label}</span>
   </div>
 );

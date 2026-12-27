@@ -1,8 +1,36 @@
 // Bespoke 3D props for the Hyperions Labs Maharashtra Clinic Compliance Short.
 // Crisp unlit display canvases (Poppins + Noto Sans Devanagari) inside lit toon 3D frames.
 import React from "react";
+import { continueRender, delayRender, staticFile } from "remotion";
 import { M, boxG, canvasTex, coreMat, cylG, sphG } from "../engine/inkbeat/core/kit";
 import type { V3 } from "../engine/inkbeat/types";
+
+// Shared image preloader for the official Hyperion Labs ribbon H mark (gate OUTSIDE <View>, like useFonts).
+let _brandMarkImg: HTMLImageElement | null = null;
+let _brandMarkP: Promise<HTMLImageElement | null> | null = null;
+export const getBrandMarkImg = () => _brandMarkImg;
+export const useBrandMark = () => {
+  const [ready, setReady] = React.useState(Boolean(_brandMarkImg));
+  const [h] = React.useState(() => delayRender("hyperion-brand-mark"));
+  React.useEffect(() => {
+    if (!_brandMarkP) {
+      _brandMarkP = new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          _brandMarkImg = img;
+          resolve(img);
+        };
+        img.onerror = () => resolve(null);
+        img.src = staticFile("brand/hyperion-mark-h.png");
+      });
+    }
+    _brandMarkP.then(() => {
+      setReady(true);
+      continueRender(h);
+    });
+  }, [h]);
+  return ready;
+};
 
 const FONT = 'Poppins, "Noto Sans Devanagari", sans-serif';
 const MONO = '"Courier New", Courier, monospace';
@@ -404,72 +432,107 @@ export const PenaltyInvoice: React.FC<{ p: V3; yaw?: number; s?: number }> = ({ 
   );
 };
 
-/** Branded Hyperions Labs hero outro board */
-export const HyperionsOutroBoard: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => {
-  const tex = canvasTex("hyp_outro_card", 768, 920, (g, w, h) => {
-    const grd = g.createLinearGradient(0, 0, 0, h);
-    grd.addColorStop(0, "#07131e");
-    grd.addColorStop(1, "#0b2530");
+/** Branded Hyperion Labs hero outro board using the official ribbon H logo + palette */
+export const HyperionsOutroBoard: React.FC<{
+  p: V3;
+  s?: number;
+  subtitle?: string;
+  features?: string[];
+  cta?: string;
+}> = ({
+  p,
+  s = 1,
+  subtitle = "@HyperionLabs  •  Build. Automate. Scale.",
+  features = [
+    "✓  मराठी • हिंदी • English Rates",
+    "✓  Clean, Fast & Mobile-First",
+    "✓  1-Tap Appointment Booking",
+    "✓  Maharashtra Rule Compliant",
+  ],
+  cta = "CONTACT TODAY  →",
+}) => {
+  const markImg = getBrandMarkImg();
+  const key = `hyp_outro_v4_${markImg ? 1 : 0}_${subtitle}_${features.join("|")}_${cta}`;
+  const tex = canvasTex(key, 768, 920, (g, w, h) => {
+    const grd = g.createLinearGradient(0, 0, w, h);
+    grd.addColorStop(0, "#07070E");
+    grd.addColorStop(0.55, "#0D0D1E");
+    grd.addColorStop(1, "#181036");
     g.fillStyle = grd;
     g.fillRect(0, 0, w, h);
 
-    g.strokeStyle = "#45f298";
+    // Subtle diagonal violet brand glow in top-right corner
+    const rad = g.createRadialGradient(w * 0.85, h * 0.14, 10, w * 0.85, h * 0.14, 340);
+    rad.addColorStop(0, "rgba(124,58,237,0.34)");
+    rad.addColorStop(1, "rgba(124,58,237,0)");
+    g.fillStyle = rad;
+    g.fillRect(0, 0, w, h);
+
+    // Outer gradient border
+    const bgrd = g.createLinearGradient(0, 0, w, h);
+    bgrd.addColorStop(0, "#8B5CF6");
+    bgrd.addColorStop(0.5, "#6366F1");
+    bgrd.addColorStop(1, "#3B82F6");
+    g.strokeStyle = bgrd;
     g.lineWidth = 10;
     roundRect(g, 24, 24, w - 48, h - 48, 34);
     g.stroke();
 
-    // Glowing H emblem
-    g.fillStyle = "#45f298";
-    roundRect(g, w / 2 - 74, 86, 148, 148, 32);
+    // Dark rounded emblem cradle + real transparent ribbon H mark baked directly on canvas
+    g.fillStyle = "rgba(124,58,237,0.14)";
+    roundRect(g, w / 2 - 96, 66, 192, 192, 42);
     g.fill();
-    g.fillStyle = "#07131e";
-    g.font = `800 94px ${FONT}`;
-    g.textAlign = "center";
-    g.fillText("H", w / 2, 194);
+    g.strokeStyle = "rgba(139,92,246,0.55)";
+    g.lineWidth = 3;
+    g.stroke();
+    if (markImg) {
+      g.drawImage(markImg, w / 2 - 70, 92, 140, 140);
+    }
 
-    g.fillStyle = "#ffffff";
+    g.fillStyle = "#FFFFFF";
     g.font = `800 58px ${FONT}`;
-    g.fillText("HYPERIONS LABS", w / 2, 326);
+    g.textAlign = "center";
+    g.fillText("Hyperion Labs", w / 2, 330);
 
-    g.fillStyle = "#ffd84d";
-    g.font = `700 28px ${MONO}`;
-    g.fillText("CLINIC & HOSPITAL WEBSITES", w / 2, 386);
+    g.fillStyle = "#A78BFA";
+    g.font = `700 25px ${FONT}`;
+    g.fillText(subtitle, w / 2, 384);
 
     // Feature pills
-    const feats = [
-      "✓  मराठी • हिंदी • English Rates",
-      "✓  Clean, Fast & Mobile-First",
-      "✓  1-Tap Appointment Booking",
-      "✓  Maharashtra Rule Compliant",
-    ];
-    feats.forEach((ft, i) => {
-      const y = 456 + i * 74;
-      g.fillStyle = "rgba(69,242,152,0.12)";
+    features.forEach((ft, i) => {
+      const y = 446 + i * 74;
+      g.fillStyle = "rgba(124,58,237,0.16)";
       roundRect(g, 66, y, w - 132, 58, 14);
       g.fill();
-      g.fillStyle = "#e2fdf0";
+      g.strokeStyle = "rgba(139,92,246,0.32)";
+      g.lineWidth = 2;
+      g.stroke();
+      g.fillStyle = "#F5F3FF";
       g.font = `700 28px ${FONT}`;
       g.textAlign = "center";
       g.fillText(ft, w / 2, y + 39);
     });
 
     // CTA button
-    g.fillStyle = "#45f298";
-    roundRect(g, 82, 778, w - 164, 92, 26);
+    const btn = g.createLinearGradient(82, 774, w - 82, 866);
+    btn.addColorStop(0, "#7C3AED");
+    btn.addColorStop(1, "#3B82F6");
+    g.fillStyle = btn;
+    roundRect(g, 82, 774, w - 164, 92, 26);
     g.fill();
-    g.fillStyle = "#062016";
+    g.fillStyle = "#FFFFFF";
     g.font = `800 36px ${FONT}`;
     g.textAlign = "center";
-    g.fillText("CONTACT TODAY  →", w / 2, 837);
+    g.fillText(cta, w / 2, 833);
   });
   return (
     <group position={p} scale={s}>
-      <M g={boxG(2.26, 2.7, 0.14)} c="#0c1d28" p={[0, 0, 0]} />
+      <M g={boxG(2.26, 2.7, 0.14)} c="#0B0B18" p={[0, 0, 0]} />
       <mesh position={[0, 0, 0.08]} userData={{ outline: false }}>
         <planeGeometry args={[2.1, 2.52]} />
         <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
-      <pointLight position={[0, 0.1, 1.3]} color="#45f298" intensity={5.2} distance={7.5} decay={2} />
+      <pointLight position={[0, 0.1, 1.35]} color="#8B5CF6" intensity={5.4} distance={7.5} decay={2} />
     </group>
   );
 };

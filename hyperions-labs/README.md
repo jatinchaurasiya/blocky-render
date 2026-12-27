@@ -13,6 +13,7 @@ Uses the exact same visual language: 2D paper-doll characters inside lit 3D noir
 - `src/videos/<slug>/` — One folder per video story/script (`*Film.tsx`, `*Words.ts`)
 - `videos/<slug>/` — Script, word timestamps JSON, voiceover, caption builder, and audio mixer scripts
 - `public/videos/<slug>/` — Final `narration.mp3` and `mix.wav` (tracked for GitHub Actions; `chunks/` is gitignored)
+- `public/brand/` — Official **Hyperion Labs** logo variations (`hyperion-mark-h.png`, `hyperion-icon-dark.png`, `hyperion-logo-horizontal-tight.png`, `hyperion-banner-dark.jpg`, master sheets) — see [`BRAND.md`](./BRAND.md)
 - `public/fonts/` — `Poppins` + `Noto Sans Devanagari` (Marathi, Hindi, English)
 - `tools/` — `align_hi.py` (Hindi/Hinglish Whisper aligner) & `tighten_pauses.py`
 

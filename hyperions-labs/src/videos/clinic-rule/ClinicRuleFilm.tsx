@@ -34,6 +34,7 @@ import {
   PenaltyInvoice,
   RateScreen,
   SirenLamp,
+  useBrandMark,
 } from "../../shared/HyperionsProps";
 import { HYPERIONS_CAPTIONS, HYPERIONS_TOTAL_FRAMES } from "./clinicRuleWords";
 
@@ -539,19 +540,19 @@ const ShotOutro = (u: number, t: number, reg: Reg) => {
     blur: 1.0,
     scene: (
       <>
-        <M g={boxG(14, 0.1, 10)} c="#06121b" tex="stone" p={[0, -0.05, 0]} />
-        <M g={boxG(14, 7.0, 0.3)} c="#091f2c" tex="plaster" p={[0, 3.2, -2.5]} />
+        <M g={boxG(14, 0.1, 10)} c="#07070E" tex="stone" p={[0, -0.05, 0]} />
+        <M g={boxG(14, 7.0, 0.3)} c="#0E0B1E" tex="plaster" p={[0, 3.2, -2.5]} />
         <HyperionsOutroBoard p={[0.32, 2.02, -0.62]} s={0.78} />
-        <pointLight position={[0, 2.75, 2.1]} color="#a7f3d0" intensity={9.0} distance={8.5} decay={2} />
-        <Shafts from={[0.2, 5.0, -1.3]} to={[0.2, 0.2, -0.5]} w={3.4} color="#45f298" op={0.09} n={4} />
+        <pointLight position={[0, 2.75, 2.1]} color="#DDD6FE" intensity={8.4} distance={8.5} decay={2} />
+        <Shafts from={[0.2, 5.0, -1.3]} to={[0.2, 0.2, -0.5]} w={3.4} color="#8B5CF6" op={0.09} n={4} />
         <Cutout sprite={B1.sprite} p={[-0.74, 0.06, -0.18]} h={1.74} cam={cam.pos} shadow={false} lit squash={B1.squash} tilt={B1.tilt} hop={B1.hop} />
       </>
     ),
     overlay: (
       <>
         <BrandPill />
-        <Slug text="CONTACT US TODAY" color="#45f298" />
-        <LowerThird title="Hyperions Labs" slug="BUILD YOUR COMPLIANT WEBSITE" u={u} at={0.14} out={5.2} accent="#45f298" />
+        <Slug text="CONTACT US TODAY" color="#A78BFA" />
+        <LowerThird title="Hyperion Labs" slug="BUILD • AUTOMATE • SCALE" u={u} at={0.14} out={5.2} accent="#8B5CF6" />
       </>
     ),
   };
@@ -623,6 +624,7 @@ export const CLINIC_RULE_PART3_START = CLINIC_RULE_PART2_START + CLINIC_RULE_PAR
 export const CLINIC_RULE_PART3_FRAMES = HYPERIONS_TOTAL_FRAMES - CLINIC_RULE_PART3_START; // 508
 export const ClinicRulePart3: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   const fonts = useFonts();
+  const brandOk = useBrandMark();
   const f = useCurrentFrame();
   const s = (CLINIC_RULE_PART3_START + f) / FPS;
   const i = s < CUTS3[1] ? 0 : s < CUTS3[2] ? 1 : 2;
@@ -634,7 +636,7 @@ export const ClinicRulePart3: React.FC<{ audio?: boolean }> = ({ audio = true })
     return { sh, reg };
   }, [f]);
   const live = useLiveSprites(reg);
-  if (!fonts) return <AbsoluteFill style={{ background: "#000" }} />;
+  if (!fonts || !brandOk) return <AbsoluteFill style={{ background: "#000" }} />;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <View key={i} mood={sh.mood} cam={sh.cam} t={t} focus={sh.focus} blur={sh.blur} sky={false} width={W} height={H}>
