@@ -22,6 +22,7 @@ Uses the exact same visual language: 2D paper-doll characters inside lit 3D noir
 | Slug | Topic | Compositions | Workflow |
 | --- | --- | --- | --- |
 | `clinic-rule` | Maharashtra mandatory clinic website & trilingual rates (`₹50,000` fine) | `ClinicRulePart1..3` | `.github/workflows/render-hyperions-clinic.yml` |
+| `three-questions` | 3 Questions for Doctors (`₹2,500` / `₹5,000` / `₹50,000` / `₹5,00,000` fine) + `Comment CLINIC` CTA | `ThreeQuestionsPart1..3` | `.github/workflows/render-hyperions-three-questions.yml` |
 
 ## Adding a new Hyperions Labs video
 

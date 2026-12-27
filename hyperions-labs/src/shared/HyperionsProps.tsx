@@ -513,10 +513,10 @@ export const HyperionsOutroBoard: React.FC<{
       g.fillText(ft, w / 2, y + 39);
     });
 
-    // CTA button
+    // CTA button (rich violet->indigo so HDR bloom keeps crisp white contrast)
     const btn = g.createLinearGradient(82, 774, w - 82, 866);
-    btn.addColorStop(0, "#7C3AED");
-    btn.addColorStop(1, "#3B82F6");
+    btn.addColorStop(0, "#5B21B6");
+    btn.addColorStop(1, "#1D4ED8");
     g.fillStyle = btn;
     roundRect(g, 82, 774, w - 164, 92, 26);
     g.fill();
@@ -533,6 +533,137 @@ export const HyperionsOutroBoard: React.FC<{
         <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
       <pointLight position={[0, 0.1, 1.35]} color="#8B5CF6" intensity={5.4} distance={7.5} decay={2} />
+    </group>
+  );
+};
+
+/** Glowing Q&A Checklist Card for compliance / audit reels (e.g. Q1/Q2/Q3 + penalty amount) */
+export const QuestionCard: React.FC<{
+  p: V3;
+  yaw?: number;
+  s?: number;
+  num: string;
+  question: string;
+  sub: string;
+  fine?: string;
+  failed?: boolean;
+  accent?: string;
+}> = ({ p, yaw = 0, s = 1, num, question, sub, fine = "", failed = false, accent = "#8B5CF6" }) => {
+  const key = `hyp_qcard_${num}_${question}_${sub}_${fine}_${failed ? 1 : 0}_${accent}`;
+  const tex = canvasTex(key, 680, 520, (g, w, h) => {
+    const col = failed ? "#FF5A4F" : accent;
+    g.fillStyle = failed ? "#220A0E" : "#0B0B18";
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = col;
+    g.lineWidth = 10;
+    roundRect(g, 16, 16, w - 32, h - 32, 28);
+    g.stroke();
+
+    // Number badge
+    g.fillStyle = col;
+    roundRect(g, 48, 48, 128, 62, 16);
+    g.fill();
+    g.fillStyle = "#FFFFFF";
+    g.font = `800 34px ${FONT}`;
+    g.textAlign = "center";
+    g.fillText(num, 112, 91);
+
+    // Status pill top-right
+    g.fillStyle = failed ? "rgba(255,90,79,0.22)" : "rgba(139,92,246,0.2)";
+    roundRect(g, w - 210, 48, 162, 62, 16);
+    g.fill();
+    g.fillStyle = failed ? "#FF8A80" : "#DDD6FE";
+    g.font = `800 26px ${FONT}`;
+    g.fillText(failed ? "✕  NO" : "CHECK", w - 129, 89);
+
+    // Question text
+    g.fillStyle = "#FFFFFF";
+    let qfs = 54;
+    g.font = `800 ${qfs}px ${FONT}`;
+    g.textAlign = "left";
+    while (g.measureText(question).width > w - 96 && qfs > 30) {
+      qfs -= 3;
+      g.font = `800 ${qfs}px ${FONT}`;
+    }
+    g.fillText(question, 48, 212);
+
+    g.fillStyle = "#CBD5E1";
+    g.font = `700 28px ${FONT}`;
+    g.fillText(sub, 48, 268);
+
+    // Penalty bar when failed or fine specified
+    if (fine) {
+      g.fillStyle = failed ? "#B91C1C" : "rgba(124,58,237,0.28)";
+      roundRect(g, 48, 336, w - 96, 120, 22);
+      g.fill();
+      g.fillStyle = "#FFFFFF";
+      g.font = `700 24px ${MONO}`;
+      g.textAlign = "center";
+      g.fillText(failed ? "FINE UP TO" : "PENALTY RISK", w / 2, 378);
+      g.font = `800 56px ${FONT}`;
+      g.fillText(fine, w / 2, 434);
+    }
+  });
+  return (
+    <group position={p} rotation={[0, yaw, 0]} scale={s}>
+      <M g={boxG(2.14, 1.64, 0.1)} c="#141422" p={[0, 0, 0]} />
+      <mesh position={[0, 0, 0.06]} userData={{ outline: false }}>
+        <planeGeometry args={[2.0, 1.52]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      </mesh>
+      <pointLight position={[0, 0, 0.9]} color={failed ? "#FF5A4F" : accent} intensity={4.0} distance={6.0} decay={2} />
+    </group>
+  );
+};
+
+/** Itemized patient bill receipt prop (for transparent billing scenes) */
+export const PatientBill: React.FC<{ p: V3; yaw?: number; s?: number; missing?: boolean }> = ({
+  p,
+  yaw = 0,
+  s = 1,
+  missing = false,
+}) => {
+  const tex = canvasTex(`hyp_bill_${missing ? "miss" : "ok"}`, 440, 580, (g, w, h) => {
+    g.fillStyle = missing ? "#FFF1F2" : "#F8FAFC";
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = missing ? "#E11D48" : "#0E9F6E";
+    g.lineWidth = 10;
+    g.strokeRect(14, 14, w - 28, h - 28);
+    g.fillStyle = "#0F172A";
+    g.font = `800 32px ${MONO}`;
+    g.textAlign = "center";
+    g.fillText("PATIENT BILL", w / 2, 74);
+    g.strokeStyle = "#94A3B8";
+    g.lineWidth = 3;
+    g.beginPath(); g.moveTo(40, 98); g.lineTo(w - 40, 98); g.stroke();
+    const rows = missing
+      ? [["OPD Fee", "???"], ["Medicine", "???"], ["Lab Test", "???"], ["Total", "CASH ONLY"]]
+      : [["OPD Fee", "₹300"], ["CBC Test", "₹450"], ["ECG", "₹400"], ["Total", "₹1,150"]];
+    rows.forEach(([k, v], i) => {
+      const y = 166 + i * 74;
+      g.fillStyle = i === 3 ? "#0F172A" : "#334155";
+      g.font = `700 ${i === 3 ? 30 : 26}px ${FONT}`;
+      g.textAlign = "left";
+      g.fillText(k, 44, y);
+      g.fillStyle = missing ? "#E11D48" : "#0E9F6E";
+      g.textAlign = "right";
+      g.fillText(v, w - 44, y);
+    });
+    g.fillStyle = missing ? "#E11D48" : "#0E9F6E";
+    roundRect(g, 44, 462, w - 88, 72, 16);
+    g.fill();
+    g.fillStyle = "#FFFFFF";
+    g.font = `800 28px ${FONT}`;
+    g.textAlign = "center";
+    g.fillText(missing ? "✕  NO RECEIPT" : "✓  FULL BILL", w / 2, 509);
+  });
+  return (
+    <group position={p} rotation={[0, yaw, 0]} scale={s}>
+      <M g={boxG(0.96, 1.26, 0.05)} c="#F8FAFC" p={[0, 0.63, 0]} />
+      <mesh position={[0, 0.63, 0.03]} userData={{ outline: false }}>
+        <planeGeometry args={[0.9, 1.2]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      </mesh>
     </group>
   );
 };
