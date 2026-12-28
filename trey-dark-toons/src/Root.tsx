@@ -62,6 +62,10 @@ import {
   U2_PART1_FRAMES, U2_PART2_FRAMES, U2_PART3_FRAMES,
   U2Part1, U2Part2, U2Part3,
 } from "./u2/U2Film";
+import {
+  DAMASCUS_PART1_FRAMES, DAMASCUS_PART2_FRAMES, DAMASCUS_PART3_FRAMES,
+  DamascusPart1, DamascusPart2, DamascusPart3,
+} from "./damascus/DamascusFilm";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
@@ -129,5 +133,8 @@ export const Root: React.FC = () => (
     <Composition id="U2Part1" component={U2Part1} durationInFrames={U2_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="U2Part2" component={U2Part2} durationInFrames={U2_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="U2Part3" component={U2Part3} durationInFrames={U2_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="DamascusPart1" component={DamascusPart1} durationInFrames={DAMASCUS_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="DamascusPart2" component={DamascusPart2} durationInFrames={DAMASCUS_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="DamascusPart3" component={DamascusPart3} durationInFrames={DAMASCUS_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );
