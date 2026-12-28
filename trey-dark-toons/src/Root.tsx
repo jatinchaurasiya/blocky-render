@@ -58,6 +58,10 @@ import {
   RUST_PART1_FRAMES, RUST_PART2_FRAMES, RUST_PART3_FRAMES,
   RustPart1, RustPart2, RustPart3,
 } from "./rust/RustFilm";
+import {
+  U2_PART1_FRAMES, U2_PART2_FRAMES, U2_PART3_FRAMES,
+  U2Part1, U2Part2, U2Part3,
+} from "./u2/U2Film";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
@@ -122,5 +126,8 @@ export const Root: React.FC = () => (
     <Composition id="RustPart1" component={RustPart1} durationInFrames={RUST_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="RustPart2" component={RustPart2} durationInFrames={RUST_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="RustPart3" component={RustPart3} durationInFrames={RUST_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="U2Part1" component={U2Part1} durationInFrames={U2_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="U2Part2" component={U2Part2} durationInFrames={U2_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="U2Part3" component={U2Part3} durationInFrames={U2_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );
