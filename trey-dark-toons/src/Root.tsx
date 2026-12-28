@@ -50,6 +50,10 @@ import {
   SOLAR_PART1_FRAMES, SOLAR_PART2_FRAMES, SOLAR_PART3_FRAMES,
   SolarPart1, SolarPart2, SolarPart3,
 } from "./solar/SolarFilm";
+import {
+  AZORIAN_PART1_FRAMES, AZORIAN_PART2_FRAMES, AZORIAN_PART3_FRAMES,
+  AzorianPart1, AzorianPart2, AzorianPart3,
+} from "./azorian/AzorianFilm";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
@@ -108,5 +112,8 @@ export const Root: React.FC = () => (
     <Composition id="SolarPart1" component={SolarPart1} durationInFrames={SOLAR_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="SolarPart2" component={SolarPart2} durationInFrames={SOLAR_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="SolarPart3" component={SolarPart3} durationInFrames={SOLAR_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="AzorianPart1" component={AzorianPart1} durationInFrames={AZORIAN_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="AzorianPart2" component={AzorianPart2} durationInFrames={AZORIAN_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="AzorianPart3" component={AzorianPart3} durationInFrames={AZORIAN_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );
