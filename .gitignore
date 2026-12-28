@@ -14,10 +14,3 @@ trey-dark-toons/public/bunyan_chunks/
 trey-dark-toons/public/archer_chunks/
 trey-dark-toons/public/solar_chunks/
 trey-dark-toons/sfx/
-
-# Hyperions Labs standalone Shorts studio
-hyperions-labs/node_modules
-hyperions-labs/out/
-hyperions-labs/build/
-hyperions-labs/public/videos/*/chunks/
-hyperions-labs/sfx/
