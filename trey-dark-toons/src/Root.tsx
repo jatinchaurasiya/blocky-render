@@ -66,6 +66,10 @@ import {
   DAMASCUS_PART1_FRAMES, DAMASCUS_PART2_FRAMES, DAMASCUS_PART3_FRAMES,
   DamascusPart1, DamascusPart2, DamascusPart3,
 } from "./damascus/DamascusFilm";
+import {
+  TAPE_PART1_FRAMES, TAPE_PART2_FRAMES, TAPE_PART3_FRAMES,
+  TapePart1, TapePart2, TapePart3,
+} from "./tape/TapeFilm";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
@@ -136,5 +140,8 @@ export const Root: React.FC = () => (
     <Composition id="DamascusPart1" component={DamascusPart1} durationInFrames={DAMASCUS_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="DamascusPart2" component={DamascusPart2} durationInFrames={DAMASCUS_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="DamascusPart3" component={DamascusPart3} durationInFrames={DAMASCUS_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="TapePart1" component={TapePart1} durationInFrames={TAPE_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="TapePart2" component={TapePart2} durationInFrames={TAPE_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="TapePart3" component={TapePart3} durationInFrames={TAPE_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );

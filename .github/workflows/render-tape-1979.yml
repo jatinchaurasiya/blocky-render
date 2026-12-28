@@ -1,0 +1,122 @@
+name: Render 1979 NORAD Training Tape (trey-dark-toons 9:16 Short)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Typecheck & 1-frame 9:16 WebGL preflight
+        working-directory: trey-dark-toons
+        run: |
+          npx tsc --noEmit
+          npx remotion render src/index.ts TapePart1 out/preflight \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 --frames=0-0
+
+  frames:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job:
+          - { comp: "TapePart1", start: 0, end: 66, offset: 0 }
+          - { comp: "TapePart1", start: 67, end: 133, offset: 0 }
+          - { comp: "TapePart1", start: 134, end: 200, offset: 0 }
+          - { comp: "TapePart1", start: 201, end: 267, offset: 0 }
+          - { comp: "TapePart1", start: 268, end: 334, offset: 0 }
+          - { comp: "TapePart1", start: 335, end: 401, offset: 0 }
+          - { comp: "TapePart1", start: 402, end: 468, offset: 0 }
+          - { comp: "TapePart1", start: 469, end: 535, offset: 0 }
+          - { comp: "TapePart2", start: 0, end: 73, offset: 536 }
+          - { comp: "TapePart2", start: 74, end: 147, offset: 536 }
+          - { comp: "TapePart2", start: 148, end: 220, offset: 536 }
+          - { comp: "TapePart2", start: 221, end: 293, offset: 536 }
+          - { comp: "TapePart2", start: 294, end: 366, offset: 536 }
+          - { comp: "TapePart3", start: 0, end: 70, offset: 903 }
+          - { comp: "TapePart3", start: 71, end: 141, offset: 903 }
+          - { comp: "TapePart3", start: 142, end: 212, offset: 903 }
+          - { comp: "TapePart3", start: 213, end: 283, offset: 903 }
+          - { comp: "TapePart3", start: 284, end: 353, offset: 903 }
+          - { comp: "TapePart3", start: 354, end: 423, offset: 903 }
+          - { comp: "TapePart3", start: 424, end: 493, offset: 903 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Render ${{ matrix.job.comp }} frames ${{ matrix.job.start }}-${{ matrix.job.end }}
+        working-directory: trey-dark-toons
+        run: |
+          npx remotion render src/index.ts ${{ matrix.job.comp }} out/seg \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 \
+            --frames=${{ matrix.job.start }}-${{ matrix.job.end }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tape-seg-${{ matrix.job.offset }}-${{ matrix.job.comp }}-${{ matrix.job.start }}
+          path: trey-dark-toons/out/seg
+          retention-days: 3
+
+  combine:
+    needs: frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tape-seg-*
+          path: allframes
+          merge-multiple: false
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Assemble 1397 frames and mux audio
+        run: |
+          rm -rf frames_tape && mkdir -p frames_tape out
+          python3 - <<'PY'
+          import glob, re, shutil
+          files = glob.glob('allframes/**/*.jpeg', recursive=True)
+          seen = {}
+          for f in files:
+              m = re.search(r'tape-seg-(\d+)-[^/]+/element-(\d+)\.jpeg$', f)
+              if not m:
+                  continue
+              g = int(m.group(1)) + int(m.group(2))
+              if g not in seen:
+                  seen[g] = f
+          assert len(seen) == 1397, f"expected 1397 frames, got {len(seen)}"
+          missing = [i for i in range(1397) if i not in seen]
+          assert not missing, missing[:10]
+          for i in sorted(seen):
+              shutil.copy(seen[i], f'frames_tape/{i:06d}.jpg')
+          print('frames assembled:', len(seen))
+          PY
+          ffmpeg -y -framerate 30 -i frames_tape/%06d.jpg -i trey-dark-toons/public/tape_mix.wav \
+            -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k \
+            out/tape-1979-9x16.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of default=nw=1 out/tape-1979-9x16.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tape-1979-9x16-mp4
+          path: out/tape-1979-9x16.mp4
+          retention-days: 7
