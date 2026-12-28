@@ -54,6 +54,10 @@ import {
   AZORIAN_PART1_FRAMES, AZORIAN_PART2_FRAMES, AZORIAN_PART3_FRAMES,
   AzorianPart1, AzorianPart2, AzorianPart3,
 } from "./azorian/AzorianFilm";
+import {
+  RUST_PART1_FRAMES, RUST_PART2_FRAMES, RUST_PART3_FRAMES,
+  RustPart1, RustPart2, RustPart3,
+} from "./rust/RustFilm";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
@@ -115,5 +119,8 @@ export const Root: React.FC = () => (
     <Composition id="AzorianPart1" component={AzorianPart1} durationInFrames={AZORIAN_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="AzorianPart2" component={AzorianPart2} durationInFrames={AZORIAN_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="AzorianPart3" component={AzorianPart3} durationInFrames={AZORIAN_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="RustPart1" component={RustPart1} durationInFrames={RUST_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="RustPart2" component={RustPart2} durationInFrames={RUST_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="RustPart3" component={RustPart3} durationInFrames={RUST_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );

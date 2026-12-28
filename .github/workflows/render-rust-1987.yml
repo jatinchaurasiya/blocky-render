@@ -1,0 +1,122 @@
+name: Render 1987 Mathias Rust (trey-dark-toons 9:16 Short)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Typecheck & 1-frame 9:16 WebGL preflight
+        working-directory: trey-dark-toons
+        run: |
+          npx tsc --noEmit
+          npx remotion render src/index.ts RustPart1 out/preflight \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 --frames=0-0
+
+  frames:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job:
+          - { comp: "RustPart1", start: 0, end: 70, offset: 0 }
+          - { comp: "RustPart1", start: 71, end: 141, offset: 0 }
+          - { comp: "RustPart1", start: 142, end: 212, offset: 0 }
+          - { comp: "RustPart1", start: 213, end: 283, offset: 0 }
+          - { comp: "RustPart1", start: 284, end: 354, offset: 0 }
+          - { comp: "RustPart1", start: 355, end: 424, offset: 0 }
+          - { comp: "RustPart1", start: 425, end: 494, offset: 0 }
+          - { comp: "RustPart2", start: 0, end: 68, offset: 495 }
+          - { comp: "RustPart2", start: 69, end: 137, offset: 495 }
+          - { comp: "RustPart2", start: 138, end: 206, offset: 495 }
+          - { comp: "RustPart2", start: 207, end: 275, offset: 495 }
+          - { comp: "RustPart2", start: 276, end: 343, offset: 495 }
+          - { comp: "RustPart2", start: 344, end: 411, offset: 495 }
+          - { comp: "RustPart3", start: 0, end: 66, offset: 907 }
+          - { comp: "RustPart3", start: 67, end: 133, offset: 907 }
+          - { comp: "RustPart3", start: 134, end: 200, offset: 907 }
+          - { comp: "RustPart3", start: 201, end: 267, offset: 907 }
+          - { comp: "RustPart3", start: 268, end: 334, offset: 907 }
+          - { comp: "RustPart3", start: 335, end: 401, offset: 907 }
+          - { comp: "RustPart3", start: 402, end: 468, offset: 907 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: trey-dark-toons/package-lock.json
+      - name: Install dependencies
+        working-directory: trey-dark-toons
+        run: npm ci
+      - name: Render ${{ matrix.job.comp }} frames ${{ matrix.job.start }}-${{ matrix.job.end }}
+        working-directory: trey-dark-toons
+        run: |
+          npx remotion render src/index.ts ${{ matrix.job.comp }} out/seg \
+            --sequence --image-format=jpeg --scale=1 --gl=swangle \
+            --concurrency=1 --timeout=240000 \
+            --frames=${{ matrix.job.start }}-${{ matrix.job.end }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-seg-${{ matrix.job.offset }}-${{ matrix.job.comp }}-${{ matrix.job.start }}
+          path: trey-dark-toons/out/seg
+          retention-days: 3
+
+  combine:
+    needs: frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rust-seg-*
+          path: allframes
+          merge-multiple: false
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Assemble 1376 frames and mux audio
+        run: |
+          rm -rf frames_rust && mkdir -p frames_rust out
+          python3 - <<'PY'
+          import glob, re, shutil
+          files = glob.glob('allframes/**/*.jpeg', recursive=True)
+          seen = {}
+          for f in files:
+              m = re.search(r'rust-seg-(\d+)-[^/]+/element-(\d+)\.jpeg$', f)
+              if not m:
+                  continue
+              g = int(m.group(1)) + int(m.group(2))
+              if g not in seen:
+                  seen[g] = f
+          assert len(seen) == 1376, f"expected 1376 frames, got {len(seen)}"
+          missing = [i for i in range(1376) if i not in seen]
+          assert not missing, missing[:10]
+          for i in sorted(seen):
+              shutil.copy(seen[i], f'frames_rust/{i:06d}.jpg')
+          print('frames assembled:', len(seen))
+          PY
+          ffmpeg -y -framerate 30 -i frames_rust/%06d.jpg -i trey-dark-toons/public/rust_mix.wav \
+            -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k \
+            out/rust-1987-9x16.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of default=nw=1 out/rust-1987-9x16.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-1987-9x16-mp4
+          path: out/rust-1987-9x16.mp4
+          retention-days: 7
