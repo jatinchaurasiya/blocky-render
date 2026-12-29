@@ -74,6 +74,10 @@ import {
   PALOMARES_PART1_FRAMES, PALOMARES_PART2_FRAMES, PALOMARES_PART3_FRAMES,
   PalomaresPart1, PalomaresPart2, PalomaresPart3,
 } from "./palomares/PalomaresFilm";
+import {
+  CHARLIE_PART1_FRAMES, CHARLIE_PART2_FRAMES, CHARLIE_PART3_FRAMES,
+  CharliePart1, CharliePart2, CharliePart3,
+} from "./charlie/CharlieFilm";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
@@ -150,5 +154,8 @@ export const Root: React.FC = () => (
     <Composition id="PalomaresPart1" component={PalomaresPart1} durationInFrames={PALOMARES_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="PalomaresPart2" component={PalomaresPart2} durationInFrames={PALOMARES_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="PalomaresPart3" component={PalomaresPart3} durationInFrames={PALOMARES_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="CharliePart1" component={CharliePart1} durationInFrames={CHARLIE_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="CharliePart2" component={CharliePart2} durationInFrames={CHARLIE_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="CharliePart3" component={CharliePart3} durationInFrames={CHARLIE_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );
