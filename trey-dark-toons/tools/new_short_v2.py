@@ -51,7 +51,7 @@ def main():
 Escalate the stakes immediately instead of dropping a standalone date line.
 Use short clauses connected by but, until, instead, or only one.
 Keep total length to 95-130 words (30-42s at ~190 WPM).
-End on a debate question or open loop that flows cleanly back into line 1?
+End with a quick "Follow and subscribe for daily dark history" CTA + loop-back line?
 """,
     )
 

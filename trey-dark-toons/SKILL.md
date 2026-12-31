@@ -35,7 +35,7 @@ Needs Node.js 20+, FFmpeg, Python (`faster-whisper`, `numpy`, `imageio-ffmpeg`),
    - `wpm >= 180`
    - `max_gap <= 0.35s`
    - `hook_sec <= 2.6s`
-5. Local frame checks use light stills (`--scale=0.3334`, inspect **Frame 0** side-by-side against the previous 2 Shorts to prove visual variety!). Full renders run on GitHub Actions / Kaggle with `--gl=swangle`.
+5. **NO local rendering** (not even `still` checks unless explicitly requested — runs strictly on GitHub Actions `--gl=swangle` to avoid CPU lag). Verify visually using GitHub Actions preflight/artifact contact sheets.
 6. Map shots use Esri World Imagery sheets in `public/maps/` (credit `"Map imagery © Esri, Maxar, Earthstar Geographics"` in the **description**, not cluttering the Short's UI bar).
 
 ---
@@ -50,7 +50,7 @@ Use **three different hook archetypes** when brainstorming (Contrarian, In-Media
 | `2.4–8.0s` | **Stakes Raise** | First twist or ticking clock right at 5–8s (`"Then ten Soviet cannons leveled straight back."`). Weave the date naturally inside the action or `<ShortsSlug>` — **NO dead date-card pause**. |
 | `8.0–26.0s` | **Escalation** | Every beat connects with **"but / until / instead / only one"** (never flat `"and then"`). 1 short clause per cut (`3–7 words`). |
 | `26.0–36.0s` | **Payoff** | Deliver the exact promise from the hook — clear winner, twist, or shocking reveal. |
-| `last 3–5s` | **Loop + Funnel** | Do **NOT** end with `"humanity survived"` / `"nearly ended civilization"` / `"Subscribe!"`. End on an open sting, question, or sentence that hands seamlessly back into Frame 0 (`"Wait — look at the distance again:"` -> loops into `"Ten American tanks sat one hundred yards..."`). If a matching long-form exists, bridge to it. |
+| `last 3–5s` | **Loop + Subscribe/Follow CTA** | Do **NOT** end with `"humanity survived"` / `"nearly ended civilization"`. Include a crisp **Subscribe & Follow** CTA pill (`<SubscribeBadge />` from `src/gulf/ShortsUI.tsx`) + short spoken line (`"Follow for daily untold history—..."`) and hand seamlessly back into Frame 0 for the loop! **Never** ask for Subscribe/Follow in the first 3 seconds. |
 
 ---
 
@@ -75,7 +75,7 @@ y = 232..395    <HookBanner line1="..." accent="..." durationSec={2.4} />  ← M
 y = 170         <ShortsSlug text="..." /> (top-LEFT, clears top-right ⋮ / Ask controls)
 y = 410..1120   Character faces / focal action / map graphics (keep bright & uncropped!)
 y = 1145..1270  <Captions captions={...} /> (baselineRatio = 632/960, y≈1264)
-y = 1310..1420  <ShortsLowerThird ... /> (bottom: 500, right: 132 — clears bottom UI & right rail!)
+y = 1310..1420  <ShortsLowerThird ... /> or <SubscribeBadge ... /> (last 3-4s, bottom: 500, right: 132 — clears bottom UI & right rail!)
 y = 1440..1920  YouTube Shorts bottom UI (avatar, title, subscribe, sound bar — ZERO text here!)
 x = 960..1080   YouTube right action rail (Like/Comment/Share below y=960 — keep right margin clear!)
 ```

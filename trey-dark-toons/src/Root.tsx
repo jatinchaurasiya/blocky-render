@@ -82,6 +82,10 @@ import {
   CHARLIE_V2_PART1_FRAMES, CHARLIE_V2_PART2_FRAMES, CHARLIE_V2_PART3_FRAMES,
   CharlieV2Part1, CharlieV2Part2, CharlieV2Part3,
 } from "./charlie_v2/CharlieV2Film";
+import {
+  DAMASCUS_V2_PART1_FRAMES, DAMASCUS_V2_PART2_FRAMES, DAMASCUS_V2_PART3_FRAMES,
+  DamascusV2Part1, DamascusV2Part2, DamascusV2Part3,
+} from "./damascus_v2/DamascusV2Film";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
@@ -164,5 +168,8 @@ export const Root: React.FC = () => (
     <Composition id="CharlieV2Part1" component={CharlieV2Part1} durationInFrames={CHARLIE_V2_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="CharlieV2Part2" component={CharlieV2Part2} durationInFrames={CHARLIE_V2_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="CharlieV2Part3" component={CharlieV2Part3} durationInFrames={CHARLIE_V2_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="DamascusV2Part1" component={DamascusV2Part1} durationInFrames={DAMASCUS_V2_PART1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="DamascusV2Part2" component={DamascusV2Part2} durationInFrames={DAMASCUS_V2_PART2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="DamascusV2Part3" component={DamascusV2Part3} durationInFrames={DAMASCUS_V2_PART3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
   </>
 );

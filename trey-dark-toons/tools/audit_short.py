@@ -28,7 +28,6 @@ CLOSED_MORAL_ENDINGS = [
     r"public didn'?t know for decades",
     r"came dangerously close to",
     r"thanks for watching",
-    r"subscribe for more",
 ]
 
 DATE_ONLY_RE = re.compile(
@@ -177,6 +176,8 @@ def audit_film_tsx(path: Path):
         fails.append(f"FILM UI: {path.name} missing mandatory Frame-0 <HookBanner> from ../gulf/ShortsUI")
     if "ShortsSlug" not in src:
         warns.append(f"FILM UI: {path.name} does not use safe-zone <ShortsSlug> (avoid top-right tiny labels)")
+    if "SubscribeBadge" not in src:
+        warns.append(f"FILM CTA: {path.name} missing outro <SubscribeBadge /> from ../gulf/ShortsUI")
     if "ConsolePanel" in src and "WallBoard" in src:
         warns.append(f"FILM OPENER: {path.name} uses ConsolePanel + WallBoard — make sure Frame 0 is NOT a cloned desk opener")
     hot_fills = re.findall(r"intensity=\{?(9(?:\.\d+)?|1[0-9](?:\.\d+)?)\}?", src)

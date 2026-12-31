@@ -207,3 +207,80 @@ export const ShortsLowerThird: React.FC<{
     </div>
   );
 };
+
+/**
+ * Compact safe-zone Follow / Subscribe CTA pill for the final 3-4 seconds of a Short.
+ * Never show in the first 3 seconds (protects VVSA); sits cleanly below Captions & above YouTube bottom UI.
+ */
+export const SubscribeBadge: React.FC<{
+  u: number;
+  at?: number;
+  handle?: string;
+  label?: string;
+}> = ({
+  u,
+  at = 0,
+  handle = "@historybytrey",
+  label = "FOLLOW & SUBSCRIBE",
+}) => {
+  const { width, height } = useVideoConfig();
+  const k = Math.min(width / 1080, height / 1920);
+  const a = u - at;
+  if (a < 0) return null;
+  const pop = a < 0.2 ? 0.85 + 0.15 * ease(a / 0.2) : 1 + 0.025 * Math.sin((a - 0.2) * 7);
+  const op = ease(a / 0.18);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        bottom: 500 * k,
+        display: "flex",
+        justifyContent: "center",
+        pointerEvents: "none",
+        opacity: op,
+        transform: `scale(${pop})`,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 14 * k,
+          background: "rgba(10, 10, 16, 0.90)",
+          border: `${3 * k}px solid #e0364a`,
+          borderRadius: 999,
+          padding: `${12 * k}px ${28 * k}px`,
+          boxShadow: `0 ${8 * k}px ${24 * k}px rgba(0,0,0,0.75)`,
+        }}
+      >
+        <div
+          style={{
+            background: "#e0364a",
+            color: "#fff",
+            fontFamily: SANS,
+            fontWeight: 800,
+            fontSize: 24 * k,
+            letterSpacing: "0.06em",
+            padding: `${5 * k}px ${14 * k}px`,
+            borderRadius: 999,
+          }}
+        >
+          {label}
+        </div>
+        <div
+          style={{
+            color: "#ffd84d",
+            fontFamily: SANS,
+            fontWeight: 800,
+            fontSize: 26 * k,
+            letterSpacing: "0.02em",
+          }}
+        >
+          {handle}
+        </div>
+      </div>
+    </div>
+  );
+};
