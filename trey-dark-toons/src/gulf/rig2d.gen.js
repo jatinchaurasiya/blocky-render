@@ -18,13 +18,13 @@ function eyes(t){let s='';for(const d of[-1,1]){const X=33*d,y=3,
   if(t=='arcUp')s+=tp(X-14*d,y+4,X+14*d,y+4,-11,2.8)+tp(X+17*d,y+7,X+24*d,y+4,0,1.4);
   if(t=='arcDown')s+=tp(X-14*d,y-3,X+14*d,y-1,9,2.8)+tp(X+17*d,y+1,X+24*d,y+5,0,1.4);
   if(t=='line')s+=tp(X-14*d,y,X+14*d,y+1,1,2.6);
-  if(t=='wide')s+=`<circle cx="${X}" cy="${y}" r="16" fill="#fff" stroke="${E}" stroke-width="5"/><circle cx="${X+1}" cy="${y-1}" r="18" fill="none" stroke="${E}" stroke-width="1.4"/>`+tp(X-12*d,y-27,X+12*d,y-26,-5,1.8);
+  if(t=='wide')s+=`<circle cx="${X}" cy="${y}" r="16" fill="#fff" stroke="${E}" stroke-width="5"/><circle cx="${X}" cy="${y}" r="4.5" fill="${E}"/><circle cx="${X-1.5}" cy="${y-1.5}" r="1.4" fill="#fff"/><circle cx="${X+1}" cy="${y-1}" r="18" fill="none" stroke="${E}" stroke-width="1.4"/>`+tp(X-12*d,y-27,X+12*d,y-26,-5,1.8);
   if(t=='squeeze')s+=tp(X-11*d,y-9,X+11*d,y,0,2.4)+tp(X-11*d,y+9,X+11*d,y,0,2.4);
   if(t=='closed')s+=tp(X-15*d,y-1,X+16*d,y+3,3,3.2)+ticks+brow;
   if(t=='heavy')s+=tp(X-15*d,y+2,X+16*d,y+10,2,2.6)+`<ellipse cx="${X}" cy="${y-14}" rx="17" ry="7" transform="rotate(${-8*d} ${X} ${y-14})" fill="${E}"/>`;
   if(t=='squint')s+=tp(X-17*d,y+2,X+22*d,y-5,-1,2.6)+`<ellipse cx="${X-1*d}" cy="${y+6}" rx="9" ry="4.5" fill="${E}"/>`+tp(X-17*d,y+2,X-22*d,y-8,0,1.8)+tp(X-12*d,y-4,X-16*d,y-11,0,1.5)+ticks;
-  if(t=='dazed')s+=`<ellipse cx="${X}" cy="${y}" rx="${d<0?22:17}" ry="${d<0?14:11}" fill="#fff" stroke="${E}" stroke-width="4.5"/>`+tp(X-14*d,y-24,X+12*d,y-22,-8,2)+tp(X+24*d,y+12,X+14*d,y+17,0,1.5);
-  if(t=='stare')s+=`<circle cx="${X}" cy="${y}" r="19" fill="#fff" stroke="${E}" stroke-width="5.5"/><circle cx="${X+1.5}" cy="${y-1}" r="21" fill="none" stroke="${E}" stroke-width="1.6"/><circle cx="${X-1}" cy="${y+1.5}" r="17.5" fill="none" stroke="${E}" stroke-width="1.2"/>`+tp(X-12*d,y-30,X+12*d,y-29,-5,1.8);
+  if(t=='dazed')s+=`<ellipse cx="${X}" cy="${y}" rx="${d<0?22:17}" ry="${d<0?14:11}" fill="#fff" stroke="${E}" stroke-width="4.5"/><circle cx="${X+d*2}" cy="${y+1}" r="3.6" fill="${E}"/>`+tp(X-14*d,y-24,X+12*d,y-22,-8,2)+tp(X+24*d,y+12,X+14*d,y+17,0,1.5);
+  if(t=='stare')s+=`<circle cx="${X}" cy="${y}" r="19" fill="#fff" stroke="${E}" stroke-width="5.5"/><circle cx="${X}" cy="${y}" r="4" fill="${E}"/><circle cx="${X+1.5}" cy="${y-1}" r="21" fill="none" stroke="${E}" stroke-width="1.6"/><circle cx="${X-1}" cy="${y+1.5}" r="17.5" fill="none" stroke="${E}" stroke-width="1.2"/>`+tp(X-12*d,y-30,X+12*d,y-29,-5,1.8);
  }return s}
 function mouth(t,y){const R='#7a2230';return{none:'',
   line:`<path d="M-9,${y} h18" fill="none" ${S(6)}/>`,
@@ -37,7 +37,7 @@ function mouth(t,y){const R='#7a2230';return{none:'',
   shout:`<path d="M-15,${y-7} h30 q9,14 5,25 q-20,8 -40,0 q-4,-11 5,-25Z" fill="${R}" ${S(5)}/><path d="M-13,${y-5} h26 l2,6 h-30Z" fill="#fff"/><ellipse cx="0" cy="${y+15}" rx="10" ry="4" fill="#e0707a"/>`,
   wail:`<path d="M-20,${y-6} q20,-8 40,0 q2,30 -20,30 q-22,0 -20,-30Z" fill="${R}" ${S(5)}/><ellipse cx="0" cy="${y+16}" rx="9" ry="5" fill="#e0707a"/>`}[t]}
 const EXPR={
-  neutral:{b:'flat',e:'dot',m:'line'}, sleepy:{b:'none',e:'closed',m:'none'}, suspicious:{b:'none',e:'squint',m:'none'}, dazed:{b:'none',e:'dazed',m:'none'}, stare:{b:'none',e:'stare',m:'none'}, weary:{b:'none',e:'heavy',m:'none'}, happy:{b:'up',e:'arcUp',m:'open'}, smug:{b:'raised',e:'half',m:'smirk'},
+  neutral:{b:'flat',e:'dot',m:'line'}, sleepy:{b:'none',e:'closed',m:'line'}, suspicious:{b:'low',e:'squint',m:'line'}, dazed:{b:'none',e:'dazed',m:'o'}, stare:{b:'flat',e:'stare',m:'line'}, weary:{b:'sad',e:'heavy',m:'frown'}, happy:{b:'up',e:'arcUp',m:'open'}, smug:{b:'raised',e:'half',m:'smirk'},
   angry:{b:'angry',e:'dot',m:'grit',x:'anger'}, sad:{b:'sad',e:'arcDown',m:'frown',x:'tear'}, shocked:{b:'up',e:'wide',m:'o',x:'sweat'},
   crying:{b:'sad',e:'squeeze',m:'wail',x:'streams'}, bored:{b:'low',e:'line',m:'line'}};
 const EXTRA={

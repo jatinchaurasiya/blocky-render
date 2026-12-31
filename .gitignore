@@ -20,4 +20,6 @@ trey-dark-toons/public/damascus_chunks/
 trey-dark-toons/public/tape_chunks/
 trey-dark-toons/public/palomares_chunks/
 trey-dark-toons/public/charlie_chunks/
+trey-dark-toons/public/*_chunks/
+**/__pycache__/
 trey-dark-toons/sfx/

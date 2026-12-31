@@ -9,15 +9,28 @@ export type Caption = { w: string; f: number; hot?: boolean };
 
 export const CAPTION_TUNE = {
   xHeight: 36, // measured at 960px height / 720px width -> scales cleanly by k
-  baselineRatio: 682 / 960, // ~71% down the 9:16 frame, clear of mid-frame faces & lower Shorts UI
+  baselineRatio: 632 / 960, // ~65.8% down the 9:16 frame (y≈1264): safely above Shorts bottom UI (y>=1440) & LowerThird (y≈1315..1420)
   outline: 4,
   shadow: 2,
+};
+
+/** YouTube Shorts 1080x1920 UI safe-zone constants (top 220px & bottom 480px + lower-right action rail stay clear). */
+export const SHORTS_SAFE = {
+  top: 225,
+  bottom: 490,
+  left: 48,
+  right: 120,
+  captionBaselineY: Math.round((632 / 960) * 1920),
 };
 
 const EM_PER_XHEIGHT = 1 / 0.548;
 const ASCENT = 1.05;
 
-export const Captions: React.FC<{ captions: Caption[]; baseFrame?: number }> = ({ captions, baseFrame = 0 }) => {
+export const Captions: React.FC<{ captions: Caption[]; baseFrame?: number; baselineRatio?: number }> = ({
+  captions,
+  baseFrame = 0,
+  baselineRatio = CAPTION_TUNE.baselineRatio,
+}) => {
   const frame = baseFrame + useCurrentFrame();
   const { width, height } = useVideoConfig();
   let active: Caption | null = null;
@@ -30,7 +43,7 @@ export const Captions: React.FC<{ captions: Caption[]; baseFrame?: number }> = (
   // Scale proportional to 720x960 reference so 1080x1920 gets ~98px punchy single-word caps without wrapping.
   const k = Math.min(width / 720, height / 960);
   const size = CAPTION_TUNE.xHeight * EM_PER_XHEIGHT * k;
-  const baseline = CAPTION_TUNE.baselineRatio * height;
+  const baseline = baselineRatio * height;
   const base: React.CSSProperties = {
     position: "absolute",
     left: 0,
